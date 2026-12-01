@@ -8,6 +8,8 @@
 - Fixed invoice lookup crash and stock form double submission.
 - Fixed stale customer due balances leaking into the next invoice; load the current customer's balance before opening the print view.
 - Corrected invoice header table markup so the generated print view renders valid table structure.
+- Fixed customer and inventory search state, guarded duplicate stock submissions, made customer lookup safe while loading, and recalculated edited invoice line totals.
+- Removed invoice customer and vehicle details from browser-console logging; guarded pending customer/model lookups against late responses.
 - Added environment-based backend configuration, bounded DB pooling, request limits, origin allowlisting, and baseline security headers.
 - Added the missing backend `npm start` script and corrected its package entry point.
 - Removed tracked backend dependency installation files; added ignore rules.

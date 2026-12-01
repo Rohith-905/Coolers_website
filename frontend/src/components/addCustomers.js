@@ -28,8 +28,8 @@ const AddCustomers = () => {
     total_amount: "",
   });
 
-  const [customerDetails, setCustomerDetails] = useState();
-  const [vendorDetails, setVendorDetails] = useState();
+  const [customerDetails, setCustomerDetails] = useState([]);
+  const [vendorDetails, setVendorDetails] = useState([]);
   const [additionalDetailsList, setAdditionalDetailsList] = useState([]);
   const [modelNameSuggestions, setModelNameSuggestions] = useState([]);
   const [customerNameSuggestions, setCustomerNameSuggestions] = useState([]);
@@ -41,6 +41,8 @@ const AddCustomers = () => {
   const [dueAmount, setDueAmount] = useState(0);
   const [checkingDue, setCheckingDue] = useState(false);
   const dueRequestId = useRef(0);
+  const customerListRequestId = useRef(0);
+  const modelDetailsRequestId = useRef(0);
   const [purchased, setPurchased] = useState(false);
   const [print,setPrint] = useState(false);
   const [pr, setPr] = useState(false);
@@ -83,7 +85,7 @@ const AddCustomers = () => {
     setPurchased(event.target.checked);
   };
   
-  const handleInputChange = async (e, name, value) => {
+  const handleInputChange = (e, name, value) => {
     // console.log("Called");
   
     // Check if value is not undefined or null before applying trim()
@@ -140,15 +142,15 @@ const AddCustomers = () => {
     }
   };
   const fetchModelDetails = async () => {
+    const requestId = ++modelDetailsRequestId.current;
     try {
       const response = await apiFetch('/api/coolers_available');
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || "Server error");
       }
-      // console.log(response.json());
       const availableCoolersList = await response.json();
-      // console.log(availableCoolersList);
+      if (requestId !== modelDetailsRequestId.current) return;
       setCoolersWithQuantityList(availableCoolersList);
       const modelNames = availableCoolersList.map((availableCooler) => availableCooler.model_name);
       setModelNameSuggestions(modelNames);
@@ -159,32 +161,36 @@ const AddCustomers = () => {
   };
 
   const fetchCustomerNames = useCallback( async()=>{
+    const requestId = ++customerListRequestId.current;
     try{
-      const custDetailsResponse = await apiFetch('/api/customerDetails');
-      const vendorDetailsResponse = await apiFetch('/api/vendorDetails');
+      const [custDetailsResponse, vendorDetailsResponse] = await Promise.all([
+        apiFetch('/api/customerDetails'),
+        apiFetch('/api/vendorDetails'),
+      ]);
       if (!custDetailsResponse.ok) {
-        const errorData = await custDetailsResponse.json();
-        throw new Error(errorData.message || "Server error");
+        throw new Error('Could not load customer details.');
       }
-      const customerDetails = await custDetailsResponse.json();
+      if (!vendorDetailsResponse.ok) {
+        throw new Error('Could not load vendor details.');
+      }
+      const [customerDetails, vendorDetails] = await Promise.all([
+        custDetailsResponse.json(),
+        vendorDetailsResponse.json(),
+      ]);
+      if (requestId !== customerListRequestId.current) return;
       setCustomerDetails(customerDetails);
       const customerNames = new Set(customerDetails.map((customer) => customer.customer_name));
       const customerNamesList = [...customerNames];
       // console.log(customerNamesList);
       setCustomerNameSuggestions(customerNamesList);
 
-      if (!vendorDetailsResponse.ok) {
-        const errorData = await vendorDetailsResponse.json();
-        throw new Error(errorData.message || "Server error");
-      }
-      const vendorDetails = await vendorDetailsResponse.json();
       setVendorDetails(vendorDetails);
       const vendorNames = new Set(vendorDetails.map((vendor) => vendor.customer_name));
       const vendorNamesList = [...vendorNames];
       // console.log(customerNamesList);
       setVendorNameSuggestions(vendorNamesList);
     } catch (error) {
-      console.error("Error fetching model details:", error);
+      if (requestId === customerListRequestId.current) console.error("Error fetching customer names:", error);
     }
   },[]);
 
@@ -215,6 +221,11 @@ const AddCustomers = () => {
   useEffect(() => {
     fetchCustomerNames();
     fetchModelDetails();
+    return () => {
+      customerListRequestId.current += 1;
+      dueRequestId.current += 1;
+      modelDetailsRequestId.current += 1;
+    };
   }, [fetchCustomerNames]);
 
   const handleEdit = (index) => {
@@ -235,9 +246,14 @@ const AddCustomers = () => {
   
     setAdditionalDetailsList(prevList => {
       const updatedList = [...prevList];
-      updatedList[editIndex].quantity = parseFloat(editedQuantity);
-      updatedList[editIndex].amount = parseFloat(editedAmount);
-      updatedList[editIndex].total_amount = editedItem.amount * editedItem.quantity;
+      const quantity = parseFloat(editedQuantity);
+      const amount = parseFloat(editedAmount);
+      updatedList[editIndex] = {
+        ...editedItem,
+        quantity,
+        amount,
+        total_amount: amount * quantity,
+      };
       return updatedList;
     });
     setEditIndex(null);
@@ -259,7 +275,7 @@ const AddCustomers = () => {
     return true;
   }
 
-  const handleAddDetails = async (e) => {
+  const handleAddDetails = (e) => {
 
     e.preventDefault();
     const model = additionalDetails.model_name;
@@ -280,7 +296,7 @@ const AddCustomers = () => {
           quantity: "",
           total_amount: "",
         });
-        setAdditionalDetailsList([...additionalDetailsList, { ...additionalDetails }]);
+        setAdditionalDetailsList((current) => [...current, { ...additionalDetails }]);
       }
     }
     

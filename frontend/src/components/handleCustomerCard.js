@@ -1,5 +1,5 @@
 // handleCustomerCard.js
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, Accordion, AccordionSummary, Typography, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InvoiceDetailsByNumber from './invoiceDetails';
@@ -13,6 +13,8 @@ const HandleCustomerCard = ({ customerDetails, purchased, onBack }) => {
   const remainingAmountColor = remainingAmount < 0 ? 'green' : 'red';
   const advance_or_due = remainingAmount < 0 ? 'Advance' : 'Due';
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const balanceRequestId = useRef(0);
+  const customerName = customerDetails[0]?.customer_name;
 
   // Group customer details by date
   const groupedByDate = {};
@@ -26,28 +28,33 @@ const HandleCustomerCard = ({ customerDetails, purchased, onBack }) => {
     groupedByDate[date].push(customer);
   });
 
-  const handleAmountDetails = useCallback(async () => {
-    const customerName = customerDetails[0]?.customer_name;
-    if (!customerName) return;
-    try {
-      // console.log(customerName);
-      const response = await apiFetch(`/api/get_amountDetails?${new URLSearchParams({ name: customerName, purchased: String(purchased) })}`);
-      if (response.status === 200) {
-        const amountDetails = await response.json();
-        // console.log(amountDetails.amount);
-        setRemainingAmount(amountDetails.amount);
-      } else {
-        console.error('Failed to add coolers:', response.statusText);
-        setError('Could not load the outstanding balance. Please try again.');
-      }
-    } catch (error) {
-      console.error('Error adding coolers:', error);
-      setError('Could not load the outstanding balance. Please try again.');
-    }
-  }, [customerDetails, purchased]);
   useEffect(() => {
-    handleAmountDetails();
-  }, [handleAmountDetails]);
+    const requestId = ++balanceRequestId.current;
+    let active = true;
+    setRemainingAmount(undefined);
+    setError('');
+    if (!customerName) return () => { active = false; };
+
+    const loadBalance = async () => {
+      try {
+        const response = await apiFetch(`/api/get_amountDetails?${new URLSearchParams({ name: customerName, purchased: String(purchased) })}`);
+        if (!response.ok) throw new Error(`Balance request failed with status ${response.status}`);
+        const amountDetails = await response.json();
+        if (active && requestId === balanceRequestId.current) setRemainingAmount(Number(amountDetails.amount) || 0);
+      } catch (error) {
+        if (active && requestId === balanceRequestId.current) {
+          console.error('Error loading outstanding balance:', error);
+          setError('Could not load the outstanding balance. Please try again.');
+        }
+      }
+    };
+    loadBalance();
+
+    return () => {
+      active = false;
+      balanceRequestId.current += 1;
+    };
+  }, [customerName, purchased]);
   
   const formatAmountWithCommas = (amount) => {
     // Use toLocaleString to format amount with commas
@@ -55,7 +62,6 @@ const HandleCustomerCard = ({ customerDetails, purchased, onBack }) => {
   };
 
   const handlePrint = (customer) => {
-    console.log(customer);
     setSelectedCustomer(customer);
   };
 

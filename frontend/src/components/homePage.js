@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import api from '../api';
 import { styled } from '@mui/material/styles';
 import { Grid, Table, TableHead, TableBody, TableRow, TableCell, TextField, Button, Box, Alert, Autocomplete } from '@mui/material';
@@ -11,7 +11,6 @@ import SoldCoolerInfo from './soldCoolerInfo';
 
 const Home = () => {
   const [coolers, setCoolers] = useState([]);
-  const [filteredCoolers, setFilteredCoolers] = useState([]);
   const [error, setError] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [addCoolers, setAddCoolers] = useState({ name: '', quantity: '' });
@@ -19,6 +18,15 @@ const Home = () => {
   const [showSuccessAlert, setShowSuccessAlert] = useState(false);
   const [viewSoldCoolersInfo, setViewSoldCoolersInfo] = useState(false);
   const [viewModelname,setViewModelName] = useState('');
+  const [isAddingCoolers, setIsAddingCoolers] = useState(false);
+  const addRequestInFlight = useRef(false);
+  const coolerFetchId = useRef(0);
+  const filteredCoolers = useMemo(() => {
+    const query = searchInput.trim().toLocaleLowerCase();
+    return query
+      ? coolers.filter((cooler) => cooler.model_name.toLocaleLowerCase().includes(query))
+      : coolers;
+  }, [coolers, searchInput]);
 
   const StyledTableCell = styled(TableCell)(({ theme }) => ({
     [`&.${tableCellClasses.head}`]: {
@@ -40,7 +48,7 @@ const Home = () => {
     },
   }));
 
-  const handleInputChange = async (e, name, value) => {  
+  const handleInputChange = (e, name, value) => {
     setAddCoolers((prevData) => {
       const newData = {
         ...prevData,
@@ -62,18 +70,22 @@ const Home = () => {
   };
 
   const fetchCoolers = async () => {
+    const requestId = ++coolerFetchId.current;
     try {
       const response = await api.get('/api/coolers_available');
+      if (requestId !== coolerFetchId.current) return;
       setCoolers(response.data);
-      setFilteredCoolers(response.data);
+      setError('');
     } catch (error) {
+      if (requestId !== coolerFetchId.current) return;
       console.error('Error fetching data:', error);
-      setError('No Coolers Available');
+      setError('Could not load cooler inventory. Please try again.');
     }
   };
 
   useEffect(() => {
     fetchCoolers();
+    return () => { coolerFetchId.current += 1; };
   }, []);
 
   const handleAddCoolerButton = () => {
@@ -82,53 +94,45 @@ const Home = () => {
 
   const handleAddCoolers = async (e) => {
     e.preventDefault();
-    console.log(addCoolers);
-    if (validateFields()) {
-      try {
-        const response = await api.post('/api/add_coolers', {
-          name: addCoolers.name,
-          quantity: addCoolers.quantity,
-        });
-        if (response.status === 201 || response.status === 200) {
-          setAddCoolers({ name: '', quantity: '' });
-          await fetchCoolers();
-          setEnableAddCoolers(false);
-          // Show success alert
-          setShowSuccessAlert(true);
+    if (addRequestInFlight.current || !validateFields()) return;
+    addRequestInFlight.current = true;
+    setIsAddingCoolers(true);
+    setError('');
+    try {
+      const response = await api.post('/api/add_coolers', {
+        name: addCoolers.name,
+        quantity: addCoolers.quantity,
+      });
+      if (response.status === 201 || response.status === 200) {
+        setAddCoolers({ name: '', quantity: '' });
+        await fetchCoolers();
+        setEnableAddCoolers(false);
+        setShowSuccessAlert(true);
 
-          // Hide the alert after 2000 milliseconds (2 seconds)
-          setTimeout(() => {
-            setShowSuccessAlert(false);
-            setEnableAddCoolers(true);
-          }, 2000);
-        } else {
-          console.error('Failed to add coolers:', response.statusText);
-          setError('Failed to add coolers');
-        }
-      } catch (error) {
-        console.error('Error adding coolers:', error);
-        setError('Error adding coolers');
+        setTimeout(() => {
+          setShowSuccessAlert(false);
+          setEnableAddCoolers(true);
+        }, 2000);
+      } else {
+        console.error('Failed to add coolers:', response.statusText);
+        setError('Failed to add coolers');
       }
+    } catch (error) {
+      console.error('Error adding coolers:', error);
+      setError('Error adding coolers');
+    } finally {
+      addRequestInFlight.current = false;
+      setIsAddingCoolers(false);
     }
   };
 
   const handleSearch = (e) => {
     const inputValue = e.target.value.toLowerCase();
     setSearchInput(inputValue);
-
-    if (inputValue === '') {
-      setFilteredCoolers(coolers);
-    } else {
-      const filteredCoolers = coolers.filter((cooler) =>
-        cooler.model_name.toLowerCase().includes(inputValue)
-      );
-      setFilteredCoolers(filteredCoolers);
-    }
   };
 
   const handleViewSoldCoolers = (model_name) =>{
     setViewModelName(model_name);
-    console.log(model_name);
     setViewSoldCoolersInfo(true);
   }
 
@@ -267,8 +271,9 @@ const Home = () => {
                               },
                             }}
                             type="submit"
+                            disabled={isAddingCoolers}
                           >
-                            Submit
+                            {isAddingCoolers ? 'Saving…' : 'Submit'}
                           </Button>
                         </Box>
                       </form>

@@ -1,5 +1,5 @@
 // BasicCard.js
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardActions from '@mui/material/CardActions';
@@ -18,39 +18,40 @@ import { Button } from '@mui/material';
 export default function CustomerCard() {
 
   // const [custVendorList , setCustVendorList ] = useState([]);
-  const [customerUniqueNames, setCustomerUniqueNames] = useState([]);
   const [customerDetailsList, setCustomerDetailsList] = useState([]);
   const [searchInput, setSearchInput] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [vendorUniqueNames , setVendorUniqueNames] = useState([]);
   const [vendorDetailsList , setVendorDetailsList] = useState([]);
   const [purchased, setPurchased] = useState(false);
+  const normalizedSearch = searchInput.trim().toLocaleLowerCase();
+  const customerUniqueNames = useMemo(() => Array.from(new Set(
+    customerDetailsList.map((customer) => customer.customer_name),
+  )).filter((name) => name.toLocaleLowerCase().includes(normalizedSearch)), [customerDetailsList, normalizedSearch]);
+  const vendorUniqueNames = useMemo(() => Array.from(new Set(
+    vendorDetailsList.map((vendor) => vendor.customer_name),
+  )).filter((name) => name.toLocaleLowerCase().includes(normalizedSearch)), [vendorDetailsList, normalizedSearch]);
 
   const handleToggleChange = (e) =>{
     setPurchased(e.target.checked);
   }
 
   useEffect(() => {
+    let active = true;
     const fetchCustomerDetails = async () => {
       try {
-        const customerResponse = await api.get(`/api/customerDetails`);
-        // console.log(response.data);
+        const [customerResponse, vendorResponse] = await Promise.all([
+          api.get('/api/customerDetails'),
+          api.get('/api/vendorDetails'),
+        ]);
+        if (!active) return;
         setCustomerDetailsList(customerResponse.data);
-
-        const vendorResponse = await api.get(`/api/vendorDetails`);
-        // console.log(response.data);
         setVendorDetailsList(vendorResponse.data);
-
-        const customerDetailsSet = new Set(customerResponse.data.map((customer) => customer.customer_name));
-        const vendorDetailsSet = new Set(vendorResponse.data.map((customer) => customer.customer_name));
-        setCustomerUniqueNames(customerDetailsSet);
-        setVendorUniqueNames(vendorDetailsSet);
       } catch (error) {
         console.error('Error fetching data:', error);
       }
     };
     fetchCustomerDetails();
-    // fetchVendorDetails();
+    return () => { active = false; };
   }, []);
 
   // useEffect(() => {
@@ -71,19 +72,7 @@ export default function CustomerCard() {
   // }, []);
 
   const handleSearch = (e) => {
-    const inputValue = e.target.value.toLowerCase();
-    setSearchInput(inputValue);
-  
-    if (inputValue === '') {
-      purchased
-        ? setVendorUniqueNames(Array.from(new Set(vendorDetailsList.map((vendor) => vendor.customer_name))))
-        : setCustomerUniqueNames(Array.from(new Set(customerDetailsList.map((customer) => customer.customer_name))));
-    } else {
-
-      const uniqueNamesArray = Array.from(purchased ? vendorUniqueNames : customerUniqueNames);
-      const filteredNames = uniqueNamesArray.filter((name) => name.toLowerCase().includes(inputValue));
-      purchased ? setVendorUniqueNames(filteredNames) : setCustomerUniqueNames(filteredNames);
-    }
+    setSearchInput(e.target.value);
   };
 
   const handleCustomerCard = (customerName) => {
@@ -134,7 +123,7 @@ export default function CustomerCard() {
                 return null; // or provide a default value
               }              
               return (
-                <Card  key={name.id} sx={{width:250, boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.3)' }}>
+                <Card key={name} sx={{width:250, boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.3)' }}>
                   <CardContent>
                     <Typography variant="h6" color="text.primary" gutterBottom>
                       {customer.customer_name}

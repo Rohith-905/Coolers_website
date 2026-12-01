@@ -1,7 +1,7 @@
 import { styled } from '@mui/material/styles';
 import { Button, Table, TableBody, TableCell, TableHead, TableRow, tableCellClasses } from "@mui/material";
 import api from '../api';
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 
 const SoldCoolerInfo = ({model_name,setViewSoldCoolersInfo})=>{
@@ -29,42 +29,49 @@ const SoldCoolerInfo = ({model_name,setViewSoldCoolersInfo})=>{
         },
         }));
 
-    const fetchCoolersDetails = useCallback(async () => {
-        try {
-            const [customerResponse, vendorResponse] = await Promise.all([
-                api.get('/api/customerDetails'),
-                api.get('/api/vendorDetails'),
-            ]);
-            const rowsFor = (records, color) => records.flatMap((record) => {
-                try {
-                    const details = JSON.parse(record.additional_details_json);
-                    const item = details.find((entry) => entry.model_name === model_name);
-                    return item ? [{
-                        customer_name: record.customer_name,
-                        date: record.date,
-                        quantity: item.quantity,
-                        color,
-                        model_name: item.model_name,
-                    }] : [];
-                } catch (_) {
-                    return [];
-                }
-            });
-            const rows = [
-                ...rowsFor(customerResponse.data, 'red'),
-                ...rowsFor(vendorResponse.data, 'green'),
-            ].sort((a, b) => new Date(a.date) - new Date(b.date));
-            setFinalList(rows);
-            setSoldCount(rows.filter((row) => row.color === 'red').reduce((sum, row) => sum + Number(row.quantity || 0), 0));
-            setBoughtCount(rows.filter((row) => row.color === 'green').reduce((sum, row) => sum + Number(row.quantity || 0), 0));
-        } catch (error) {
-            console.error('Error fetching coolers details:', error);
-        }
-    }, [model_name]);
-    
     useEffect(() => {
+        let active = true;
+        setFinalList([]);
+        setSoldCount(0);
+        setBoughtCount(0);
+
+        const fetchCoolersDetails = async () => {
+            try {
+                const [customerResponse, vendorResponse] = await Promise.all([
+                    api.get('/api/customerDetails'),
+                    api.get('/api/vendorDetails'),
+                ]);
+                const rowsFor = (records, color) => records.flatMap((record) => {
+                    try {
+                        const details = JSON.parse(record.additional_details_json);
+                        const item = details.find((entry) => entry.model_name === model_name);
+                        return item ? [{
+                            customer_name: record.customer_name,
+                            date: record.date,
+                            quantity: item.quantity,
+                            color,
+                            model_name: item.model_name,
+                        }] : [];
+                    } catch (_) {
+                        return [];
+                    }
+                });
+                const rows = [
+                    ...rowsFor(customerResponse.data, 'red'),
+                    ...rowsFor(vendorResponse.data, 'green'),
+                ].sort((a, b) => new Date(a.date) - new Date(b.date));
+                if (!active) return;
+                setFinalList(rows);
+                setSoldCount(rows.filter((row) => row.color === 'red').reduce((sum, row) => sum + Number(row.quantity || 0), 0));
+                setBoughtCount(rows.filter((row) => row.color === 'green').reduce((sum, row) => sum + Number(row.quantity || 0), 0));
+            } catch (error) {
+                if (active) console.error('Error fetching coolers details:', error);
+            }
+        };
+
         fetchCoolersDetails();
-    }, [fetchCoolersDetails]);
+        return () => { active = false; };
+    }, [model_name]);
     
 
     const handleBack = () =>{

@@ -95,6 +95,7 @@ const InvoiceDetailsByNumber = ( {selectedCustomer, details,invoiceNumber,setSel
                             </div>
                         </div>
                         <table>
+                            <tbody>
                             <tr>
                             <td style={{width: '50%',textAlign: 'left'}}>
                                 <strong>ABC company</strong><br />
@@ -108,6 +109,7 @@ const InvoiceDetailsByNumber = ( {selectedCustomer, details,invoiceNumber,setSel
                                 <strong>Vehicle Number:</strong> {details.vehicle_number}
                                 </td>
                             </tr>
+                            </tbody>
                             </table>
 
                         <div>

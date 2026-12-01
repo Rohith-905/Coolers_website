@@ -7,6 +7,7 @@
 - [x] Fix confirmed backend authentication, SQL, invoice consistency, and validation defects.
 - [x] Fix frontend registration, credential storage, API authentication, and duplicate submission defects.
 - [x] Add regression tests and environment/setup documentation.
+- [x] Re-audit cross-customer state, async response ordering, search derivation, stock submit locking, and editable invoice calculations; add regression coverage for confirmed defects.
 - [x] Remove tracked installed dependencies and add ignore rules.
 - [x] Run clean installs, available tests, syntax checks, production build, and dependency scans.
 - [x] Review the branch diff, push only the fix branch, and verify remote `main` is unchanged.
@@ -22,7 +23,7 @@
 ## Final validation
 
 - Backend tests: 5/5 pass; syntax checks pass; `npm audit` reports 0 advisories.
-- Frontend tests: 3/3 pass with Jest open-handle detection; production build succeeds. Production-only dependency audit reports 0 advisories. The complete development/build tree retains 30 Create React App advisories, including one critical websocket dev-server dependency.
+- Frontend tests: 8/8 pass with Jest open-handle detection; production build succeeds. Production-only dependency audit reports 0 advisories. The complete development/build tree retains 30 Create React App advisories, including one critical websocket dev-server dependency.
 - CI/CD: no GitHub Actions workflows or runs exist at the audited baseline.
 - Database transactions and complete customer flows were not integration-tested because no isolated MySQL database was available. Requested browser screenshots and Lighthouse metrics were not collected because no browser test target was configured.
 
