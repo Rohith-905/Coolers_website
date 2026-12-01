@@ -1,4 +1,9 @@
 use Coolers;
+CREATE TABLE coolers_available (
+  model_name VARCHAR(100) PRIMARY KEY,
+  quantity INT NOT NULL DEFAULT 0,
+  CONSTRAINT chk_coolers_available_quantity CHECK (quantity >= 0)
+);
 CREATE TABLE authentication (
   username VARCHAR(100) PRIMARY KEY,
   password VARCHAR(100) NOT NULL

@@ -9,7 +9,7 @@ A React-based internal tool for tracking cooler inventory, customer and vendor i
 
 ## Database setup
 
-Create a database named `Coolers`, then apply the existing schema in `frontend/src/components/dataBase.sql`. Create a local backend environment file from `backend/.env.example` and fill in database connection values and a private, randomly generated `JWT_SECRET` of at least 32 bytes. Do not commit `.env` files or use production credentials in local development.
+Create a new local/test database named `Coolers`, then apply `frontend/src/components/dataBase.sql`. The schema creates the inventory, authentication, invoice, and balance tables; it is for a fresh database and will error if those tables already exist. Do not run it against a database containing data. Backend settings are read from process environment variables. `backend/.env.example` documents the variable names, but the server does not load `.env` files automatically; set the values in the shell or through the server's environment/secret manager, including a private random `JWT_SECRET` of at least 32 bytes. Never commit credentials or use production credentials for local testing.
 
 The SQL schema is the initial schema only. Apply it to a new/test database; do not run it against a production database without reviewing its `CREATE TABLE` statements and existing data first.
 

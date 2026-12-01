@@ -14,6 +14,7 @@
 - [x] Adapt the same React app for mobile and desktop navigation, forms, tables, invoices, and reports.
 - [x] Configure same-origin production API calls and optional Express static serving with SPA route fallback.
 - [x] Rebuild and rerun available test suites; smoke-test the server-hosted build.
+- [x] Complete the fresh-install schema with the inventory table required by API routes.
 
 ## Applicable milestones
 
@@ -30,6 +31,7 @@
 - CI/CD: no GitHub Actions workflows or runs exist at the audited baseline.
 - Database transactions and complete customer flows were not integration-tested because no isolated MySQL database was available. Requested browser screenshots and Lighthouse metrics were not collected because no browser test target was configured.
 - Mobile web changes: frontend build and existing tests pass; server returns the built app for `/`, `/home`, `/report`, and `/manifest.json`. Visual viewport checks could not be completed because the installed Chromium launcher points to a missing browser binary.
+- Fresh database setup: the schema now creates `coolers_available`; schema execution against MySQL remains unverified because no local MySQL service is available in this workspace.
 
 ## Remaining blockers and risks
 
