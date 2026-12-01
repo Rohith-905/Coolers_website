@@ -32,7 +32,15 @@ npm ci
 npm start
 ```
 
-The API listens on port 5000 by default and the React development server uses port 3000. Set `REACT_APP_API_URL` in the frontend build environment when the API is hosted elsewhere. Set backend `CORS_ORIGINS` to a comma-separated list of the exact trusted frontend origins.
+The API listens on port 5000 by default and the React development server uses port 3000. The same responsive web app serves phones, tablets and laptops; there is no separate Android/iOS client. The web app needs a network connection to the API for sign-in, inventory, invoices and reports.
+
+## Hosting on a server
+
+For a single server origin, build the frontend without setting `REACT_APP_API_URL` (`cd frontend && npm ci && npm run build`), then start the backend. When `frontend/build/index.html` exists, Express serves the frontend and falls back to `index.html` for client-side routes. Production builds use same-origin `/api` requests by default, so a phone and a laptop can use the same HTTPS address.
+
+If the frontend and API use different hostnames, set `REACT_APP_API_URL` to the public HTTPS API base URL before `npm run build`, and set backend `CORS_ORIGINS` to the exact public frontend origin. Create React App embeds this value in the build, so rebuild after changing it. Never expose the MySQL port publicly; allow the backend to connect to the database over the server's private network. Set a stable `JWT_SECRET`, database credentials, and `NODE_ENV=production` through the server's secret/configuration manager. Do not reuse local credentials.
+
+The web app manifest is configured for the Coolers name and theme. Serve the site over HTTPS for secure browser access and home-screen installation. The app does not cache invoice or customer data offline.
 
 Create an account through `/register`, then sign in. Passwords must be at least 8 characters and no more than 72 UTF-8 bytes. API data routes require a bearer token returned by the login endpoint; tokens expire after eight hours. Local development can omit `JWT_SECRET`, which generates an ephemeral key and invalidates sessions after a backend restart. Production must set a stable secret through the deployment's secret manager.
 

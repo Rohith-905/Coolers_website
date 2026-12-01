@@ -93,3 +93,38 @@
   }
 }
 
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+body {
+  background-color: #ebecf0;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid #1256b4;
+  outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+  .MuiTableCell-root {
+    padding: 8px;
+  }
+}
+

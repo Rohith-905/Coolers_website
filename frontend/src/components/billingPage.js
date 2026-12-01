@@ -178,7 +178,7 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
   };
 
   return (
-    <div className='BillStyle'>
+    <div className='BillStyle invoice-preview'>
       <Dialog onClose={handleClose} open={open}>
         <DialogTitle>Do you want to print?</DialogTitle>
         <DialogActions>
@@ -190,7 +190,7 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
       <Button className='BackButton' onClick={redirectToAddCustomers}>
         Back
       </Button>
-      <div ref={billingDivRef} style={{padding:'20px'}}>
+      <div ref={billingDivRef} className="invoice-document">
         <div  className="shopDetails">
           <div className="header">
             <div className="left-info">
@@ -266,24 +266,24 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
         </table>
       
 
-        <div style={{display: 'flex', justifyContent: 'flex-end', gap: '100px'}}>
-            <label htmlFor="paidAmount" style={{fontSize:'1.2em'}}><strong>Amount Paid:</strong></label>
+        <div className="invoice-payment-details">
+            <label htmlFor="paidAmount"><strong>Amount Paid:</strong></label>
 
             <input
               id="paidAmount"
               type="text"
               value={formatAmountWithCommas(paidAmount)}
               onChange={handlePaidAmountChange}
-              style={{width:'100px', height:'40px'}}
+              className="invoice-payment-input"
               required
             />
-            <label htmlFor="remainingDue" style={{fontSize:'1.2em'}}>Remaining Due:</label>
+            <label htmlFor="remainingDue">Remaining Due:</label>
             <input
               id="remainingDue"
               type="text"
               value={formatAmountWithCommas(overallTotalAmount-paidAmount)}
               readOnly
-              style={{width:'100px', height:'40px'}}
+              className="invoice-payment-input"
               required
             />
         </div>

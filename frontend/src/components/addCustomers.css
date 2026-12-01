@@ -118,4 +118,122 @@ button:active {
   color: var(--color-red);
 }
 
+.customer-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.customer-page-heading h3 {
+  margin: 8px 0;
+}
+
+.invoice-entry-form {
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.invoice-entry-form table,
+.invoice-entry-form tbody {
+  display: block;
+  width: 100%;
+}
+
+.invoice-entry-form tr {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.invoice-entry-form tr:first-child {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.invoice-entry-form tr + tr {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.invoice-entry-form td {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0;
+}
+
+.invoice-entry-form td input {
+  min-width: 0;
+}
+
+.invoice-entry-form td label {
+  margin: 0 0 6px;
+}
+
+.invoice-entry-form tr + tr td:last-child {
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.responsive-table {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table table {
+  min-width: 620px;
+}
+
+.invoice-entry-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+@media (max-width: 899px) {
+  .invoice-entry-form tr:first-child,
+  .invoice-entry-form tr + tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .customer-page-heading {
+    gap: 6px;
+  }
+
+  .customer-page-heading h3 {
+    flex: 1;
+    font-size: 1.05rem;
+  }
+
+  .customer-page-heading .MuiButton-root {
+    min-width: 64px;
+    padding: 6px 10px;
+  }
+
+  .invoice-entry-form tr:first-child,
+  .invoice-entry-form tr + tr {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .invoice-entry-form tr + tr td:last-child {
+    align-items: flex-end;
+  }
+
+  .invoice-entry-actions {
+    justify-content: stretch;
+  }
+
+  .invoice-entry-actions .MuiButton-root {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
 

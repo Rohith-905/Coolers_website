@@ -352,7 +352,7 @@ const AddCustomers = () => {
     {
     print?<BillingPage formData={formData} additionalDetailsList={additionalDetailsList} dueAmount={dueAmount} purchased={purchased} setPrint={setPrint} handleReset={handleReset} fetchCustomerNames={fetchCustomerNames}/>:
     <AppBarPage loggedIn={true}>
-      <div style={{display:"flex", justifyContent: "space-between",alignItems:'center'}}>
+      <div className="customer-page-heading">
         <Switch checked={purchased}
           onChange={handleToogleChange}
           inputProps={{ 'aria-label': 'controlled' }}
@@ -375,7 +375,7 @@ const AddCustomers = () => {
           Reset
         </Button>
       </div>
-      <form>
+      <form className="invoice-entry-form">
         <table>
           <tbody>
             <tr>
@@ -387,10 +387,10 @@ const AddCustomers = () => {
                   onInputChange={(e, newInputValue) => handleInputChange(e, "customer_name", newInputValue)}
                   options={purchased ? vendorNameSuggestions: customerNameSuggestions}
                   freeSolo
-                  renderInput={(params) => <TextField {...params}  style={{ width: '200px' }} />}
+                  renderInput={(params) => <TextField {...params} fullWidth />}
                 />
               </td>
-              <td style={{ paddingLeft: '100px' }}>
+              <td>
                 <label>Address:</label>
                 <input
                   type="text"
@@ -400,7 +400,7 @@ const AddCustomers = () => {
                   required
                 />
               </td>
-              <td style={{ paddingLeft: '100px' }}>
+              <td>
                 <label>Vehicle Number:</label>
                 <input
                   type="text"
@@ -410,7 +410,7 @@ const AddCustomers = () => {
                   required
                 />
               </td>
-              <td style={{ paddingLeft: '100px' }}>
+              <td>
                 <label>Date:</label>
                 <input
                   type="date"
@@ -433,7 +433,7 @@ const AddCustomers = () => {
                   renderInput={(params) => <TextField {...params} />}
                 />
               </td>
-              <td style={{ paddingLeft: '100px' }}>
+              <td>
                 <label>Amount:</label>
                 <input
                   type="number"
@@ -444,7 +444,7 @@ const AddCustomers = () => {
                   required
                 />
               </td>
-              <td style={{ paddingLeft: '100px' }}>
+              <td>
                 <label>Quantity:</label>
                 <input
                   type="number"
@@ -455,7 +455,7 @@ const AddCustomers = () => {
                   required
                 />
               </td>
-              <td style={{ paddingLeft: '100px' }}>
+              <td>
                 <label>Total Amount:</label>
                 <input
                   // type="number"
@@ -465,7 +465,7 @@ const AddCustomers = () => {
                   readOnly
                 />
               </td>
-              <td style={{ paddingLeft: '100px' }}>
+              <td>
                 <Fab size="small" color="primary" aria-label="add" onClick={handleAddDetails}>
                   <AddIcon />
                 </Fab>
@@ -476,9 +476,10 @@ const AddCustomers = () => {
       </form>
 
       <Grid container spacing={2}>
-        <Grid item xs={9}>
+        <Grid item xs={12} md={9}>
         <h3>Additional Details</h3>
         <form>
+          <div className="responsive-table">
           <Table>
             <TableHead>
               <TableRow>
@@ -535,11 +536,12 @@ const AddCustomers = () => {
               ))}
             </TableBody>
           </Table>
+          </div>
         </form>
         </Grid>
-        <Grid item xs={3}/>
+        <Grid item xs={0} md={3}/>
       </Grid>
-      <div style={{display:"flex", justifyContent: "space-between", marginTop: '20px'}}>
+      <div className="invoice-entry-actions">
 
       <Button
         sx={{

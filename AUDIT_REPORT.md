@@ -12,7 +12,7 @@
 
 ## Confirmed findings
 
-The detailed severity, root cause, fix, and evidence are listed in `ISSUE_TRACKER.md` and `SECURITY_REPORT.md`. Twenty confirmed issues are recorded: seven P1, eleven P2, and two P3. Nineteen are fixed. One P2 issue remains: the Create React App dev/build toolchain has unresolved npm advisories, including a critical development-server dependency; production dependency audits are clean. A follow-up state-flow review also found a customer-balance race, search results derived from already-filtered state, a duplicate stock-submit window, a pre-load autocomplete crash, stale invoice-item totals, and invoice data logged to the browser console; each now has a targeted fix and regression coverage where applicable.
+The detailed severity, root cause, fix, and evidence are listed in `ISSUE_TRACKER.md` and `SECURITY_REPORT.md`. Twenty-two confirmed issues are recorded: eight P1, twelve P2, and two P3. Twenty-one are fixed. One P2 issue remains: the Create React App dev/build toolchain has unresolved npm advisories, including a critical development-server dependency; production dependency audits are clean. A follow-up state-flow review also found a customer-balance race, search results derived from already-filtered state, a duplicate stock-submit window, a pre-load autocomplete crash, stale invoice-item totals, invoice data logged to the browser console, and phone usability/deployment defaults; targeted fixes and regression coverage are included where applicable.
 
 ## Implemented scope
 
@@ -23,9 +23,10 @@ The detailed severity, root cause, fix, and evidence are listed in `ISSUE_TRACKE
 - Added request-size limits, CORS origin allowlisting, basic security headers, and generic server-error responses.
 - Added a shared frontend API client, fixed the registration route, removed local password storage, and corrected duplicate stock-form submission.
 - Re-audited asynchronous and derived UI state: guard stale balance/history responses, fetch invoice balances at print time, derive search results from source data, block duplicate stock submissions, initialize lookup data safely, and recalculate edited line totals.
-- Added a basic mobile navigation/invoice overflow treatment and accurate page metadata.
+- Added mobile drawer navigation and responsive inventory, invoice-entry, customer-card, report, and invoice layouts; added Coolers app metadata/icons.
+- Made production API calls same-origin by default and configured Express to serve the built UI and its client-side routes from the same host.
 - Added regression coverage and environment/setup documentation; removed the tracked installed dependency directory from Git while retaining the local install for validation.
 
 ## Limitations
 
-No MySQL test instance, production configuration, production data, deployed URL, browser automation environment, or workflow history was available. Consequently database-backed happy-path flows, browser-width screenshots, and Lighthouse metrics are not asserted. The exact runtime/build/test results are in `TEST_REPORT.md`; performance measurements are in `PERFORMANCE_REPORT.md`.
+No MySQL test instance, production configuration, production data, deployed URL, usable browser automation binary, or workflow history was available. Consequently database-backed happy-path flows, browser-width screenshots, and Lighthouse metrics are not asserted. The server-hosted app shell and routes were smoke-tested locally. The exact build/test/server results are in `TEST_REPORT.md`; performance measurements are in `PERFORMANCE_REPORT.md`.

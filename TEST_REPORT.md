@@ -10,7 +10,7 @@ Commands were run after clean lockfile-based installs.
 | Backend dependency audit | `cd backend && npm audit` | Passed | 0 advisories. |
 | Frontend clean install | `cd frontend && npm ci --no-audit --no-fund` | Passed | 1,611 packages installed from lockfile; upstream deprecation notices remain. |
 | Frontend tests | `cd frontend && CI=true npm test -- --watchAll=false --runInBand --detectOpenHandles` | Passed (8/8) | Registration route, authenticated API helper, customer balance isolation, query replacement, inventory refresh/search persistence, duplicate stock-submit guard, pending lookup safety, edited line-total recalculation, and saved invoice markup; no open handles reported. |
-| Frontend production build | `cd frontend && npm run build` | Passed | Optimized build succeeds. Gzipped assets: main JS 351.4 kB, chunks 33.56 and 12.23 kB, CSS 23.18 kB. |
+| Frontend production build | `cd frontend && npm run build` | Passed | Optimized build succeeds. Current gzipped assets: main JS 356.23 kB, chunks 33.56 and 12.23 kB, CSS 23.87 kB. |
 | Frontend production dependency audit | `cd frontend && npm audit --omit=dev` | Passed | 0 advisories. |
 | Frontend complete dependency audit | `cd frontend && npm audit` | Conditional | 30 advisories remain in dev/build dependency chain, including one critical CRA dev-server dependency. |
 | Diff whitespace check | `git diff --check` | Passed | No whitespace errors. |
@@ -18,3 +18,6 @@ Commands were run after clean lockfile-based installs.
 | Responsive browser/screenshots | Not available | Not run | No browser automation target or configured DB-backed app. |
 | Lighthouse | Not available | Not run | No deployed or browser-testable URL. |
 | GitHub Actions | Not configured | Not run | No workflow files; API reported zero runs at baseline. |
+| Responsive browser automation | Not completed | Blocked | Playwright is present, but `/usr/bin/chromium` references a missing `/usr/lib/chromium/chromium` executable. The 360/390/768/1024/1440/1920 px visual run could not start. |
+| Combined frontend/backend server smoke | Passed | Passed | With a local production build and `NODE_ENV=production`, `/`, `/home`, `/report` and `/manifest.json` returned HTTP 200; unknown protected API path returned 401 rather than frontend HTML. No MySQL-backed business flow was exercised. |
+| Production API base URL | Passed | Passed | Confirmed the optimized JavaScript bundle has no `http://localhost:5000` fallback; it uses relative `/api` requests unless `REACT_APP_API_URL` is set at build time. |

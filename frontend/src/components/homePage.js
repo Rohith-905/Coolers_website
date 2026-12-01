@@ -147,9 +147,10 @@ const Home = () => {
               <Grid item xs={12} md={6}>
                 <h2>Available Coolers</h2>
                 <Grid container spacing={2}>
-                  <Grid item xs={4}>
+                  <Grid item xs={12} sm={6} md={4}>
                     <div style={{ marginBottom: '10px', display: 'flex', alignItems: 'center' }}>
                       <TextField
+                        fullWidth
                         label="Search by Cooler Name"
                         variant="standard"
                         value={searchInput}
@@ -163,7 +164,7 @@ const Home = () => {
                   <Grid item xs={8} />
                 </Grid>
                 {filteredCoolers.length > 0 ? (
-                  <div>
+                  <div className="responsive-table">
                     <Table>
                       <TableHead>
                         <TableRow>
@@ -198,9 +199,8 @@ const Home = () => {
               </Grid>
 
               <Grid item xs={12} md={6}>
-                <Grid container spacing={2} paddingTop={'30px'} >
-                  <Grid item xs={9} />
-                  <Grid item xs={3}>
+                <Grid container spacing={2} paddingTop={{ xs: 1, md: '30px' }}>
+                  <Grid item xs={12} display="flex" justifyContent="flex-end">
                     <Button
                       sx={{
                         backgroundColor: '#1a75ff',
@@ -215,7 +215,7 @@ const Home = () => {
                       Add Coolers
                     </Button>
                   </Grid>
-                  <Grid item xs={12} md={8} style={{ paddingLeft: '25%' }}>
+                  <Grid item xs={12} md={8}>
                     {enableAddCoolers && (
                       <form onSubmit={handleAddCoolers}>
                         <Box
@@ -233,7 +233,7 @@ const Home = () => {
                             getOptionLabel={(option) => option}  // Use getOptionLabel to specify how the label is displayed
                             freeSolo
                             renderInput={(params) => (
-                              <TextField {...params} style={{ width: '300px', marginBottom: '10px' }} />
+                              <TextField {...params} fullWidth sx={{ mb: 1 }} />
                             )}
                           />
 
@@ -257,7 +257,7 @@ const Home = () => {
                             min="1"
                             step="1"
                             required
-                            style={{ width: '300px', marginBottom: '10px', padding: '8px', height:'50px' }}
+                            style={{ width: '100%', marginBottom: '10px', padding: '8px', height:'50px' }}
                           />
 
                           <Button

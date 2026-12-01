@@ -241,4 +241,100 @@
     background-color: #0066ff;
     box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
   } */
+
+.BillStyle {
+  width: min(100%, 900px);
+  max-width: 100%;
+  padding: clamp(8px, 3vw, 20px);
+}
+
+.invoice-preview {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.invoice-document {
+  padding: 20px;
+}
+
+.BillStyle table {
+  min-width: 560px;
+}
+
+.invoice-payment-details {
+  display: grid;
+  grid-template-columns: max-content minmax(90px, 140px);
+  align-items: center;
+  justify-content: end;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+
+.invoice-payment-details label {
+  margin: 0;
+}
+
+.invoice-payment-input {
+  width: 100%;
+  height: 40px;
+}
+
+.invoice-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .BillStyle {
+    width: 100%;
+    padding: 8px;
+  }
+
+  .invoice-document {
+    min-width: 576px;
+    padding: 10px;
+  }
+
+  .BillStyle table {
+    min-width: 540px;
+  }
+
+  .invoice-payment-details {
+    justify-content: start;
+    grid-template-columns: minmax(130px, 1fr) minmax(100px, 140px);
+  }
+
+  .invoice-actions .MuiButton-root {
+    flex: 1 1 140px;
+    min-height: 44px;
+  }
+}
+
+@media print {
+  .BillStyle,
+  .invoice-preview {
+    width: 100%;
+    max-width: none;
+    overflow: visible;
+    border: 0;
+    padding: 0;
+  }
+
+  .invoice-document {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .BillStyle table {
+    min-width: 0;
+  }
+
+  .app-shell-header {
+    display: none !important;
+  }
+}
   

@@ -82,7 +82,7 @@ const InvoiceDetailsByNumber = ( {selectedCustomer, details,invoiceNumber,setSel
                 }
                 
                 {/* {errorMessage && <p>{errorMessage}</p>} */}
-                <div ref={billingDivRef} className='BillStyle'>
+                <div ref={billingDivRef} className='BillStyle invoice-preview'>
                     {details && (
                         <><div className="shopDetails">
                             <div className="header">
@@ -158,24 +158,24 @@ const InvoiceDetailsByNumber = ( {selectedCustomer, details,invoiceNumber,setSel
                                                 </tr>
                                             </tbody>
                                         </table>
-                                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '100px' }}>
-                                            <label  style={{fontSize:'1.2em'}}><strong>Amount Paid:</strong></label>
+                                        <div className="invoice-payment-details">
+                                            <label htmlFor="invoice-paid-amount"><strong>Amount Paid:</strong></label>
                                             <input
-                                                id="paidAmount"
+                                                id="invoice-paid-amount"
                                                 type="text"
                                                 value={formatAmountWithCommas(details.paidAmount)}
                                                 readOnly
                                                 required
-                                                style={{ outline: 'none' }}
+                                                className="invoice-payment-input"
                                             />
-                                            <label  style={{fontSize:'1.2em'}}><strong>Remaining Due:</strong></label>
+                                            <label htmlFor="invoice-remaining-due"><strong>Remaining Due:</strong></label>
                                             <input
-                                                id="remainingDue"
+                                                id="invoice-remaining-due"
                                                 type="text"
                                                 value={formatAmountWithCommas(details.overallTotalAmount - details.paidAmount)}
                                                 readOnly
                                                 required
-                                                style={{ outline: 'none',fontWeight:'bold' }}
+                                                className="invoice-payment-input"
                                             />
                                         </div>
                                         <h2 className='thankYouMessage'>Thank you, visit again!</h2>
@@ -187,7 +187,7 @@ const InvoiceDetailsByNumber = ( {selectedCustomer, details,invoiceNumber,setSel
                 </div>
 
                 {selectedCustomer  && (
-                    <div
+                    <div className="invoice-actions"
                     style={{
                         display: "flex",
                         justifyContent: "center",
@@ -208,7 +208,7 @@ const InvoiceDetailsByNumber = ( {selectedCustomer, details,invoiceNumber,setSel
                             Print Invoice
                         </Button>
                     </div>
-                    <div style={{paddingLeft:'100px'}}>
+                    <div>
 
                         <Button sx={{
                             backgroundColor: '#1a75ff',

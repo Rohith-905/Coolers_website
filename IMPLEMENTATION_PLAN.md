@@ -11,6 +11,9 @@
 - [x] Remove tracked installed dependencies and add ignore rules.
 - [x] Run clean installs, available tests, syntax checks, production build, and dependency scans.
 - [x] Review the branch diff, push only the fix branch, and verify remote `main` is unchanged.
+- [x] Adapt the same React app for mobile and desktop navigation, forms, tables, invoices, and reports.
+- [x] Configure same-origin production API calls and optional Express static serving with SPA route fallback.
+- [x] Rebuild and rerun available test suites; smoke-test the server-hosted build.
 
 ## Applicable milestones
 
@@ -26,6 +29,7 @@
 - Frontend tests: 8/8 pass with Jest open-handle detection; production build succeeds. Production-only dependency audit reports 0 advisories. The complete development/build tree retains 30 Create React App advisories, including one critical websocket dev-server dependency.
 - CI/CD: no GitHub Actions workflows or runs exist at the audited baseline.
 - Database transactions and complete customer flows were not integration-tested because no isolated MySQL database was available. Requested browser screenshots and Lighthouse metrics were not collected because no browser test target was configured.
+- Mobile web changes: frontend build and existing tests pass; server returns the built app for `/`, `/home`, `/report`, and `/manifest.json`. Visual viewport checks could not be completed because the installed Chromium launcher points to a missing browser binary.
 
 ## Remaining blockers and risks
 

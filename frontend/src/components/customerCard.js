@@ -99,6 +99,8 @@ export default function CustomerCard() {
             <h3>{purchased ?  'Vendor Details' : 'Customer Details' }</h3>
           </div>
           <TextField
+            fullWidth
+            sx={{ maxWidth: 440, mb: 2 }}
             label={purchased ? "Search by Vendor Name" :"Search by Customer Name"}
             variant="standard"
             value={searchInput}
@@ -123,7 +125,7 @@ export default function CustomerCard() {
                 return null; // or provide a default value
               }              
               return (
-                <Card key={name} sx={{width:250, boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.3)' }}>
+                <Card key={name} sx={{ width: { xs: '100%', sm: 250 }, maxWidth: 320, boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.3)' }}>
                   <CardContent>
                     <Typography variant="h6" color="text.primary" gutterBottom>
                       {customer.customer_name}

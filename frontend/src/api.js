@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-export const apiBaseUrl = (process.env.REACT_APP_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+const defaultApiBaseUrl = process.env.NODE_ENV === 'development' ? 'http://localhost:5000' : '';
+export const apiBaseUrl = (process.env.REACT_APP_API_URL ?? defaultApiBaseUrl).replace(/\/+$/, '');
 
 function getAuthHeaders() {
   const token = window.localStorage.getItem('authToken');

@@ -244,6 +244,16 @@ app.get('/api/get_due_data', asyncRoute(async (_req, res) => {
   return res.status(200).json({ vendorData, customerData });
 }));
 
+const frontendBuildDirectory = path.resolve(__dirname, '../frontend/build');
+const frontendEntryPoint = path.join(frontendBuildDirectory, 'index.html');
+if (fs.existsSync(frontendEntryPoint)) {
+  app.use(express.static(frontendBuildDirectory, { maxAge: isProduction ? '1h' : 0 }));
+  app.get('*', (req, res, next) => {
+    if (req.path === '/api' || req.path.startsWith('/api/')) return next();
+    return res.sendFile(frontendEntryPoint);
+  });
+}
+
 app.use((err, _req, res, _next) => {
   logger.error('Request failed', err.message);
   if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request body is too large.' });
