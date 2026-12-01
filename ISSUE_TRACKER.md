@@ -1,0 +1,25 @@
+# Issue tracker
+
+Severity guide: P0 critical, P1 high, P2 medium, P3 low.
+
+| ID | Severity | Affected area | Root cause and impact | Reproduction | Fix / verification | Status |
+|---|---|---|---|---|---|---|
+| SEC-01 | P1 | `backend/server.js` registration/login | Username values were concatenated into SQL, allowing altered credential queries; registration mixed interpolated values with placeholders. | Send SQL metacharacters in username to `/api/register` or `/api/login`. | Parameterized queries and server-side validation; tests cover invalid input without DB access. | Fixed. |
+| SEC-02 | P1 | Backend API routes | Inventory, customer/vendor, invoice, and due-data endpoints had no authentication. | Request any business-data endpoint without credentials. | JWT login and bearer middleware protect all non-auth API routes; unauthenticated request regression test. | Fixed. |
+| SEC-03 | P1 | `frontend/src/components/login.js` | “Save Password” persisted plaintext credentials in local storage, exposing them to same-origin scripts. | Enable the option and inspect browser local storage. | Remember only username; token stored for the existing stateless UI. Prior `savedPassword` value is removed on login screen load. | Fixed. |
+| FUNC-01 | P1 | `backend/server.js` invoice save | Invoice route interpolated cooler names and could partially change inventory before a later DB failure; missing/insufficient stock handling could save incomplete data. | Submit a sale with a missing/insufficient item, or force invoice insert failure after stock update. | Parameterized row locks and DB transaction; rollback on stock conflict or invoice failure. | Fixed in code; DB flow requires test MySQL. |
+| FUNC-02 | P1 | `backend/server.js` invoice lookup | Handler referenced undeclared `purchased`, causing a runtime `ReferenceError`. | Call `/api/getDetailsByInvoiceNumber`. | Selects correct table from `purchased` query and parameterizes invoice number. | Fixed in code; DB query requires test MySQL. |
+| CFG-01 | P1 | `backend/server.js` | Database credentials and fixed origins/port were embedded in source, risking credential exposure and non-local deployment failure. | Inspect server configuration and run outside localhost. | Environment-driven configuration and `.env.example`; rotate the former embedded value if it was ever real. | Fixed. |
+| FUNC-03 | P2 | `frontend/src/App.js` | `/register` rendered the login component, making registration unreachable from its route. | Navigate to `/register`. | Route renders registration; authenticated users redirect to home. | Fixed; frontend route regression test passes. |
+| FUNC-04 | P2 | `frontend/src/components/homePage.js` | Submit action fired from form submit and button click, allowing duplicate stock updates; response text was put into list state. | Click Submit in Add Coolers. | Removed duplicate handler and refreshes inventory after successful response. | Fixed in source; DB flow not integration-tested. |
+| FUNC-05 | P2 | `backend/package.json` | README instructed `npm start`, but backend defined no start script and declared a nonexistent main file. This prevented the documented startup command. | Run `cd backend && npm start`. | Added `start: node server.js` and corrected package entry point. | Fixed; database-dependent workflow not integration-tested. |
+| MAINT-01 | P2 | `backend/node_modules/` | 1,588 installed dependency files were tracked, bloating source and allowing artifacts to drift from lockfiles. | `git ls-files backend/node_modules`. | Removed the installed tree from the branch; added ignore rules. | Fixed. |
+| CFG-02 | P2 | `backend/.gitignore` | File was a single `/logs` entry without a line break, so logs and dependencies were not effectively ignored. | Inspect original file and check ignore behavior. | Added root and backend ignore rules. | Fixed. |
+| SEC-04 | P2 | Frontend Create React App build/dev chain | Full frontend tree reports 30 advisories (9 low, 3 moderate, 17 high, 1 critical). The critical `websocket-driver` advisory is pulled by CRA/webpack-dev-server. The dev server is not shipped in the production runtime; npm has no safe fix for this chain and forced fix proposes invalid `react-scripts@0.0.0`. | Run `cd frontend && npm audit`. | Moved build/test tooling to devDependencies and patched direct production packages; `npm audit --omit=dev` is clean. A maintained toolchain migration is needed to eliminate the remainder. | Unresolved. Do not expose CRA dev server to untrusted networks. |
+| SEO-01 | P3 | `frontend/public/index.html` | Title and description were generic Create React App metadata. | Inspect document head. | Added accurate application title and description. | Fixed. |
+
+## Totals
+
+13 issues: 0 P0, 6 P1, 6 P2, 1 P3. Twelve are fixed; SEC-04 remains unresolved.
+
+Potential risks that need business/deployment review: bearer tokens are readable by same-origin JavaScript; all registered users have equal access because the schema has no role/tenant model; existing DB tables may not have the uniqueness constraints in the updated initial schema; business-specific monetary rules were not supplied.
