@@ -1,5 +1,8 @@
 use Coolers;
-create table authentication(username varchar(100),password varchar(100));
+CREATE TABLE authentication (
+  username VARCHAR(100) PRIMARY KEY,
+  password VARCHAR(100) NOT NULL
+);
 CREATE TABLE soldGoods (
   id INT AUTO_INCREMENT PRIMARY KEY,
   invoice_number VARCHAR(50) unique NOT NULL,

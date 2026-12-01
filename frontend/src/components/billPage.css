@@ -24,6 +24,24 @@
     /* margin: 0 auto; */
     
   }
+
+  @media (max-width: 600px) {
+    .BillStyle {
+      width: 100%;
+      padding: 10px;
+      overflow-x: auto;
+    }
+
+    .BillStyle table {
+      min-width: 520px;
+    }
+
+    .BillStyle th,
+    .BillStyle td {
+      padding: 5px;
+      font-size: 0.95em;
+    }
+  }
   
   .BillStyle h2 {
     text-align: center;

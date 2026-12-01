@@ -79,7 +79,7 @@ input:hover {
 /* Button */
 button:hover {
   box-shadow: -1px -1px 5px var(--color-white), 1px 1px 5px var(--color-shadow);
-} */
+}
 
 button {
   box-shadow: -2px -2px 5px var(--color-white), 2px 2px 5px var(--color-shadow);

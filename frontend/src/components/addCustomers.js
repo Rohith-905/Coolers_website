@@ -11,6 +11,7 @@ import Switch from '@mui/material/Switch';
 import BillingPage from "./billingPage";
 import MuiAlert from '@mui/material/Alert';
 import { red } from "@mui/material/colors";
+import { apiFetch } from '../api';
 
 const AddCustomers = () => {
 
@@ -38,7 +39,6 @@ const AddCustomers = () => {
   const [editedQuantity, setEditedQuantity] = useState(0);
   const [editedAmount, setEditedAmount] = useState(0);
   const [dueAmount, setDueAmount] = useState(0);
-  const [error,setError] = useState('');
   const [purchased, setPurchased] = useState(false);
   const [print,setPrint] = useState(false);
   const [pr, setPr] = useState(false);
@@ -135,7 +135,7 @@ const AddCustomers = () => {
   };
   const fetchModelDetails = async () => {
     try {
-      const response = await fetch(`http://localhost:5000/api/coolers_available`);
+      const response = await apiFetch('/api/coolers_available');
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || "Server error");
@@ -155,8 +155,8 @@ const AddCustomers = () => {
 
   const fetchCustomerNames = useCallback( async()=>{
     try{
-      const custDetailsResponse = await fetch(`http://localhost:5000/api/customerDetails`);
-      const vendorDetailsResponse = await fetch(`http://localhost:5000/api/vendorDetails`);
+      const custDetailsResponse = await apiFetch('/api/customerDetails');
+      const vendorDetailsResponse = await apiFetch('/api/vendorDetails');
       if (!custDetailsResponse.ok) {
         const errorData = await custDetailsResponse.json();
         throw new Error(errorData.message || "Server error");
@@ -185,18 +185,20 @@ const AddCustomers = () => {
 
   const isDueCheck = async() =>{
     try {
-      const response = await fetch(`http://localhost:5000/api/get_amountDetails?name=${formData.customer_name}&purchased=${purchased}`);
+      const response = await apiFetch(`/api/get_amountDetails?${new URLSearchParams({ name: formData.customer_name, purchased: String(purchased) })}`);
       if (response.status === 200) {
         const amountDetails = await response.json();
         // console.log(amountDetails.amount);
         setDueAmount(amountDetails.amount);
       } else {
         console.error('Failed to add coolers:', response.statusText);
-        setError('Failed to add coolers');
+        setMessage('Could not load the current balance. Please try again.');
+        setSnackbarOpen(true);
       }
     } catch (error) {
       console.error('Error adding coolers:', error);
-      setError('Error adding coolers');
+      setMessage('Could not load the current balance. Please try again.');
+      setSnackbarOpen(true);
     }
   };
   

@@ -1,8 +1,15 @@
 /* styles.css */
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 /* components/Login.css */
 .login-container {
   max-width: 400px;
+  width: 100%;
   margin: auto;
   padding: 20px;
   border: 1px solid #ccc;
@@ -43,7 +50,6 @@
     margin: 0;
     display: flex;
   }
-  
   .nav-link {
     padding: 10px;
     font-size: 16px;
@@ -53,7 +59,7 @@
     border-radius: 5px;
     cursor: pointer;
   }
-  
+
   .nav-link:hover {
     background-color: #eee;
   }
@@ -64,9 +70,26 @@
     margin: 0;
     padding: 0;
   }
-  
+
   .full-height {
     min-height: 100vh; /* Use viewport height units */
     height: auto;
   }
-  
+
+@media (max-width: 600px) {
+  .MuiToolbar-root {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .MuiToolbar-root .MuiGrid-item {
+    padding: 2px !important;
+  }
+
+  .MuiToolbar-root .MuiButton-root {
+    min-width: 0;
+    padding: 6px 4px;
+    font-size: 0.75rem;
+  }
+}
+

@@ -6,7 +6,7 @@ import CardActions from '@mui/material/CardActions';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
-import axios from 'axios';
+import api from '../api';
 import AppBarPage from './appBarPage';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import '../styles.css';
@@ -33,11 +33,11 @@ export default function CustomerCard() {
   useEffect(() => {
     const fetchCustomerDetails = async () => {
       try {
-        const customerResponse = await axios.get(`http://localhost:5000/api/customerDetails`);
+        const customerResponse = await api.get(`/api/customerDetails`);
         // console.log(response.data);
         setCustomerDetailsList(customerResponse.data);
 
-        const vendorResponse = await axios.get(`http://localhost:5000/api/vendorDetails`);
+        const vendorResponse = await api.get(`/api/vendorDetails`);
         // console.log(response.data);
         setVendorDetailsList(vendorResponse.data);
 

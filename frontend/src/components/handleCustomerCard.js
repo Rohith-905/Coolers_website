@@ -1,9 +1,10 @@
 // handleCustomerCard.js
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Accordion, AccordionSummary, Typography, AccordionDetails } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InvoiceDetailsByNumber from './invoiceDetails';
 import AppBarPage from './appBarPage';
+import { apiFetch } from '../api';
 
 const HandleCustomerCard = ({ customerDetails, purchased, onBack }) => {
 
@@ -13,7 +14,6 @@ const HandleCustomerCard = ({ customerDetails, purchased, onBack }) => {
   const advance_or_due = remainingAmount < 0 ? 'Advance' : 'Due';
   const [selectedCustomer, setSelectedCustomer] = useState(null);
 
-  let customerName ='';
   // Group customer details by date
   const groupedByDate = {};
   // console.log(customerDetails);
@@ -26,36 +26,28 @@ const HandleCustomerCard = ({ customerDetails, purchased, onBack }) => {
     groupedByDate[date].push(customer);
   });
 
-  const handleAmountDetails = async() =>{
-    customerDetails.forEach((customer) => { customerName = customer.customer_name})
+  const handleAmountDetails = useCallback(async () => {
+    const customerName = customerDetails[0]?.customer_name;
+    if (!customerName) return;
     try {
       // console.log(customerName);
-      const response = await fetch(`http://localhost:5000/api/get_amountDetails?name=${customerName}&purchased=${purchased}`);
+      const response = await apiFetch(`/api/get_amountDetails?${new URLSearchParams({ name: customerName, purchased: String(purchased) })}`);
       if (response.status === 200) {
         const amountDetails = await response.json();
         // console.log(amountDetails.amount);
         setRemainingAmount(amountDetails.amount);
       } else {
         console.error('Failed to add coolers:', response.statusText);
-        setError('Failed to add coolers');
+        setError('Could not load the outstanding balance. Please try again.');
       }
     } catch (error) {
       console.error('Error adding coolers:', error);
-      setError('Error adding coolers');
+      setError('Could not load the outstanding balance. Please try again.');
     }
-  }
+  }, [customerDetails, purchased]);
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        await handleAmountDetails();
-        // console.log(remainingAmount);
-      } catch (error) {
-        console.error('Error fetching amount details:', error);
-      }
-    };
-  
-    fetchData();
-  }, []);
+    handleAmountDetails();
+  }, [handleAmountDetails]);
   
   const formatAmountWithCommas = (amount) => {
     // Use toLocaleString to format amount with commas
@@ -88,6 +80,7 @@ const HandleCustomerCard = ({ customerDetails, purchased, onBack }) => {
         {advance_or_due} : {formatAmountWithCommas(remainingAmount)}
       </div>
       )}
+      {error && <p role="alert">{error}</p>}
       {Object.entries(groupedByDate).map(([date, details]) => (
         <div key={date}>
           <h3>Date: {date}</h3>

@@ -1,8 +1,8 @@
 import AppBarPage from "./appBarPage";
 
 
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React, { useCallback, useEffect, useState } from 'react';
+import api from '../api';
 import './reportPage.css';
 
 const ReportPage = () => {
@@ -14,31 +14,30 @@ const ReportPage = () => {
   const custDueOrAdv = custDue < 0 ? 'Advance' : 'Due';
   const vendorDueOrAdv = vendorDue < 0 ? 'Advance' : 'Due';
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const getTotalAmount = (data) => {
     return data
       .filter(row => row.name !== '' && row.amount !== '')
-      .reduce((acc, curr) => acc + parseInt(curr.amount), 0);
+      .reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
   };
 
   const formatAmountWithCommas = (amount) => {
     return amount.toLocaleString('en-IN');
   };
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/get_due_data');
+      const response = await api.get('/api/get_due_data');
       setData(response.data);
-      console.log(getTotalAmount(response.data.customerData));
       setCustDue(getTotalAmount(response.data.customerData)); // Update custDue
       setVendorDue(getTotalAmount(response.data.vendorData)); // Update vendorDue
     } catch (error) {
       console.error('Error fetching data:', error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   return (
     <AppBarPage loggedIn={true}>

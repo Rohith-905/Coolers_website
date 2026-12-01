@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { styled } from '@mui/material/styles';
 import { Grid, Table, TableHead, TableBody, TableRow, TableCell, TextField, Button, Box, Alert, Autocomplete } from '@mui/material';
 import { tableCellClasses } from '@mui/material/TableCell';
@@ -12,7 +12,7 @@ import SoldCoolerInfo from './soldCoolerInfo';
 const Home = () => {
   const [coolers, setCoolers] = useState([]);
   const [filteredCoolers, setFilteredCoolers] = useState([]);
-  const [error, setError] = useState(' ');
+  const [error, setError] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [addCoolers, setAddCoolers] = useState({ name: '', quantity: '' });
   const [enableAddCoolers, setEnableAddCoolers] = useState(false);
@@ -63,7 +63,7 @@ const Home = () => {
 
   const fetchCoolers = async () => {
     try {
-      const response = await axios.get('http://localhost:5000/api/coolers_available');
+      const response = await api.get('/api/coolers_available');
       setCoolers(response.data);
       setFilteredCoolers(response.data);
     } catch (error) {
@@ -85,15 +85,13 @@ const Home = () => {
     console.log(addCoolers);
     if (validateFields()) {
       try {
-        const response = await axios.post('http://localhost:5000/api/add_coolers', {
+        const response = await api.post('/api/add_coolers', {
           name: addCoolers.name,
           quantity: addCoolers.quantity,
         });
         if (response.status === 201 || response.status === 200) {
-          setCoolers(response.data);
-          setFilteredCoolers(response.data);
           setAddCoolers({ name: '', quantity: '' });
-          fetchCoolers();
+          await fetchCoolers();
           setEnableAddCoolers(false);
           // Show success alert
           setShowSuccessAlert(true);
@@ -248,12 +246,14 @@ const Home = () => {
 
                           <label>Quantity:</label>
                           <input
-                            type="text"
+                            type="number"
                             name="quantity"
                             value={addCoolers.quantity}
                             onChange={(e) => handleInputChange(e, e.target.name, e.target.value)}
-                            style={{ width: '300px', marginBottom: '10px', padding: '8px', height:'50px' }}
+                            min="1"
+                            step="1"
                             required
+                            style={{ width: '300px', marginBottom: '10px', padding: '8px', height:'50px' }}
                           />
 
                           <Button
@@ -267,7 +267,6 @@ const Home = () => {
                               },
                             }}
                             type="submit"
-                            onClick={handleAddCoolers}
                           >
                             Submit
                           </Button>
@@ -290,6 +289,7 @@ const Home = () => {
                 Successfully updated the coolers
               </Alert>
             )}
+            {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
           </>
         }
         

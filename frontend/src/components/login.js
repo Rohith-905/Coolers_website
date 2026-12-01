@@ -1,26 +1,25 @@
 // frontend/src/App.js
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { Navigate } from 'react-router-dom';
 import { Grid, Checkbox } from '@mui/material';
 import '../styles.css';
 import AppBarPage from './appBarPage';
+import api from '../api';
 
 const Login = ({ setLoggedIn, isLoggedIn }) => {
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [logIn, setLogIn] = useState(false);
-  const [savePassword, setSavePassword] = useState(false);
+  const [rememberUsername, setRememberUsername] = useState(false);
 
   useEffect(() => {
-    // Load saved username and password from localStorage
+    // Remember only the username; never persist a plaintext password.
+    localStorage.removeItem('savedPassword');
     const savedUsername = localStorage.getItem('savedUsername');
-    const savedPassword = localStorage.getItem('savedPassword');
-
-    if (savedUsername && savedPassword) {
-      setFormData({ username: savedUsername, password: savedPassword });
-      setSavePassword(true);
+    if (savedUsername) {
+      setFormData((current) => ({ ...current, username: savedUsername }));
+      setRememberUsername(true);
     }
   }, []);
 
@@ -32,32 +31,28 @@ const Login = ({ setLoggedIn, isLoggedIn }) => {
     setShowPassword(!showPassword);
   };
 
-  const handleSavePassword = () => {
-    if (savePassword) {
+  const handleRememberUsername = (event) => {
+    const checked = event.target.checked;
+    if (!checked) {
       localStorage.removeItem('savedUsername');
-      localStorage.removeItem('savedPassword');
-    } else {
+    } else if (formData.username.trim()) {
       localStorage.setItem('savedUsername', formData.username);
-      localStorage.setItem('savedPassword', formData.password);
     }
-
-    setSavePassword(!savePassword);
+    setRememberUsername(checked);
   };
 
   const HandleLogin = async (e) => {
     e.preventDefault();
 
     try {
-      const res = await axios.post('http://localhost:5000/api/login', formData);
+      const res = await api.post('/api/login', formData);
       setError(res.data.message);
+      localStorage.setItem('authToken', res.data.token);
+      if (rememberUsername && formData.username.trim()) {
+        localStorage.setItem('savedUsername', formData.username.trim());
+      }
       setLoggedIn(true);
       setLogIn(true);
-
-      if (savePassword) {
-        // Save username and password in localStorage
-        localStorage.setItem('savedUsername', formData.username);
-        localStorage.setItem('savedPassword', formData.password);
-      }
 
     } catch (err) {
       setError('Invalid username or password');
@@ -78,6 +73,9 @@ const Login = ({ setLoggedIn, isLoggedIn }) => {
             name="username"
             className="login-input"
             placeholder="Username"
+            aria-label="Username"
+            autoComplete="username"
+            required
             value={formData.username}
             onChange={handleInputChange}
           />
@@ -87,25 +85,24 @@ const Login = ({ setLoggedIn, isLoggedIn }) => {
               name="password"
               className="login-input"
               placeholder="Password"
+              aria-label="Password"
+              autoComplete="current-password"
+              required
               value={formData.password}
               onChange={handleInputChange}
             />
-            <p
+            <button
+              type="button"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
               className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}
-              style={{
-                marginLeft: '-26px',
-                cursor: 'pointer',
-              }}
+              style={{ marginLeft: '-36px', padding: '4px', minWidth: '28px', background: 'transparent', boxShadow: 'none' }}
               onClick={togglePasswordVisibility}
-            ></p>
+            />
           </Grid>
         <div style={{display:'flex',alignItems:'center'}}>
-          <Checkbox
-            checked={savePassword}
-            onChange={handleSavePassword}
-            color="primary"
-          />
-          <label>Save Password</label>
+          <Checkbox checked={rememberUsername} onChange={handleRememberUsername} color="primary" />
+          <label>Remember username</label>
         </div>
           <button type="submit" className="login-button">
             Login

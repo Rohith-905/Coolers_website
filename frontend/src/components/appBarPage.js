@@ -28,6 +28,12 @@ const AppBarPage = ({ children, loggedIn }) => {
     const handleLogin = () => {
         navigate("/");
     };
+
+    const handleLogout = () => {
+        window.localStorage.removeItem('authToken');
+        window.dispatchEvent(new Event('auth:expired'));
+        navigate('/');
+    };
     
     const handleRegister = () => {
         navigate("/register");
@@ -35,7 +41,7 @@ const AppBarPage = ({ children, loggedIn }) => {
 
     return (
         <>
-            <Box sx={{ display: 'flex',padding:'30px' }}>
+            <Box sx={{ display: 'flex', padding: { xs: '12px', md: '30px' } }}>
                 <CssBaseline />
                 <AppBar component="nav">
                     <Toolbar sx={{ justifyContent: 'space-between' }}>
@@ -74,7 +80,7 @@ const AppBarPage = ({ children, loggedIn }) => {
                                     <Button sx={{ color: '#fff' }} onClick={handleAddCustomers}>Add Customer</Button>
                                 </Grid>
                                 <Grid item xs={1}>
-                                    <Button sx={{ color: '#fff' }} onClick={handleLogin}>Logout</Button>
+                                    <Button sx={{ color: '#fff' }} onClick={handleLogout}>Logout</Button>
                                 </Grid>
                                 
                             </Grid>

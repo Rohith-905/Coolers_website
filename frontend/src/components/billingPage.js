@@ -6,7 +6,8 @@ import Button from '@mui/material/Button';
 import html2canvas from "html2canvas";
 import { jsPDF } from 'jspdf';
 import './billPage.css';
-import { Dialog, DialogActions, DialogTitle, Grid } from '@mui/material';
+import { Dialog, DialogActions, DialogTitle } from '@mui/material';
+import { apiFetch } from '../api';
 
 const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, setPrint, handleReset, fetchCustomerNames}) => {
 
@@ -21,7 +22,6 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
   const [paidAmount, setPaidAmount] = useState(0);
   const [invoiceNumber,setInvoiceNumber] = useState('');
   const [overallTotalAmount,setOverallTotalAmount ] = useState(0);
-  let remainingAmount = 0;
   const [open,setOpen] = useState(false);
   const billingDivRef = useRef(null);
 
@@ -37,11 +37,6 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
   // const handleDueAmountChange = (event) => {
   //   setDueAmount(event.target.value);
   // };
-
-  // Calculate total amount based on additional details
-  const calculateTotalAmount = () => {
-    setOverallTotalAmount((additionalDetailsList.reduce((total, detail) => total + detail.amount * detail.quantity, 0))+dueAmount);
-  };
 
   // const generatePDF = async() => {
   //   const element = document.querySelector('.BillStyle');
@@ -108,10 +103,6 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
 
   const handlePrint = () => {
     setOpen(false);
-    handlePdf();
-    // generatePDF(); // Generate PDF before printing
-    // console.log("overallTotalAmount",overallTotalAmount,paidAmount);
-    remainingAmount = overallTotalAmount-paidAmount;
     savePDFToBackend();
   };
 
@@ -126,7 +117,7 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
 
   const savePDFToBackend = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/saveFormDataAndDetails', {
+      const response = await apiFetch('/api/saveFormDataAndDetails', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -136,7 +127,7 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
 
       if (response.ok) {
         console.log('Data saved to the backend');
-        updateRemainingAmount();
+        handlePdf();
         window.print(); // Print the document
         handleReset();
         setPrint(false);
@@ -149,28 +140,6 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
       window.alert('Error saving data to the backend:', error);
     }
   };
-
-  const updateRemainingAmount = async () =>{
-    try{
-      // console.log(remainingAmount,formData.customer_name);
-      const response = await fetch('http://localhost:5000/api/updateDueAmount',{
-        method:'POST',
-        headers:{
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({"remainingAmount":remainingAmount,"name":formData.customer_name,"purchased":purchased}),
-      });
-      if (response.ok) {
-        console.log('Data saved to the backend');
-        // Optionally, perform further actions after successful save
-      } else {
-        window.alert('Failed updating Remaining amount to backend');
-      }
-    } catch (error) {
-      window.alert('Error updating Remaining amount to backend:', error);
-    }
-  }
-
 
   // Generate a unique invoice number based on date/time and a random number
   const generateInvoiceNumber = () => {
@@ -185,9 +154,8 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
 
   useEffect(() => {
     generateInvoiceNumber();
-    calculateTotalAmount();
-    // console.log(purchased);
-}, []);
+    setOverallTotalAmount(additionalDetailsList.reduce((total, detail) => total + detail.amount * detail.quantity, 0) + dueAmount);
+}, [additionalDetailsList, dueAmount]);
 
 
    // Redirect to AddCustomers component
@@ -297,7 +265,7 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
       
 
         <div style={{display: 'flex', justifyContent: 'flex-end', gap: '100px'}}>
-            <label style={{fontSize:'1.2em'}}><strong>Amount Paid:</strong></label>
+            <label htmlFor="paidAmount" style={{fontSize:'1.2em'}}><strong>Amount Paid:</strong></label>
 
             <input
               id="paidAmount"
@@ -307,7 +275,7 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
               style={{width:'100px', height:'40px'}}
               required
             />
-            <label style={{fontSize:'1.2em'}}>Remaining Due:</label>
+            <label htmlFor="remainingDue" style={{fontSize:'1.2em'}}>Remaining Due:</label>
             <input
               id="remainingDue"
               type="text"

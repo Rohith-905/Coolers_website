@@ -1,15 +1,11 @@
 import { styled } from '@mui/material/styles';
 import { Button, Table, TableBody, TableCell, TableHead, TableRow, tableCellClasses } from "@mui/material";
-import axios from "axios";
-import { useEffect, useState } from "react";
+import api from '../api';
+import { useCallback, useEffect, useState } from "react";
 
 
 const SoldCoolerInfo = ({model_name,setViewSoldCoolersInfo})=>{
 
-    // const [customerDetailsList,setCustomerDetailsList] = useState([]);
-    // const [vendorDetailsList,setVendorDetailsList] = useState([]);
-    let customerDetailsList=[];
-    let vendorDetailsList = [];
     const [finalList,setFinalList] = useState([]);
     const [soldCount,setSoldCount] = useState(0);
     const [boughtCount,setBoughtCount] = useState(0);
@@ -33,64 +29,42 @@ const SoldCoolerInfo = ({model_name,setViewSoldCoolersInfo})=>{
         },
         }));
 
-    const fetchCoolersDetails = async() =>{
+    const fetchCoolersDetails = useCallback(async () => {
         try {
-            const customerResponse = await axios.get(`http://localhost:5000/api/customerDetails`);
-            customerDetailsList = customerResponse.data; 
-    
-            const vendorResponse = await axios.get(`http://localhost:5000/api/vendorDetails`);
-            vendorDetailsList = vendorResponse.data;
-    
-            // Call filterDetails after fetching all the details
-            filterDetails();
+            const [customerResponse, vendorResponse] = await Promise.all([
+                api.get('/api/customerDetails'),
+                api.get('/api/vendorDetails'),
+            ]);
+            const rowsFor = (records, color) => records.flatMap((record) => {
+                try {
+                    const details = JSON.parse(record.additional_details_json);
+                    const item = details.find((entry) => entry.model_name === model_name);
+                    return item ? [{
+                        customer_name: record.customer_name,
+                        date: record.date,
+                        quantity: item.quantity,
+                        color,
+                        model_name: item.model_name,
+                    }] : [];
+                } catch (_) {
+                    return [];
+                }
+            });
+            const rows = [
+                ...rowsFor(customerResponse.data, 'red'),
+                ...rowsFor(vendorResponse.data, 'green'),
+            ].sort((a, b) => new Date(a.date) - new Date(b.date));
+            setFinalList(rows);
+            setSoldCount(rows.filter((row) => row.color === 'red').reduce((sum, row) => sum + Number(row.quantity || 0), 0));
+            setBoughtCount(rows.filter((row) => row.color === 'green').reduce((sum, row) => sum + Number(row.quantity || 0), 0));
         } catch (error) {
             console.error('Error fetching coolers details:', error);
         }
-    }
-    
-    const filterDetails = () => {
-        let tempFinalList = [];
-        let tempSoldCount = 0;
-        let tempBoughtCount = 0;
-
-        for (let customerDetails = 0; customerDetails < customerDetailsList.length; customerDetails++) {
-            const additionalDetails = JSON.parse(customerDetailsList[customerDetails].additional_details_json);
-            const filteredDetails = additionalDetails.filter((additionalDetail) => additionalDetail.model_name === model_name);
-            
-            if(filteredDetails.length>0){
-                tempFinalList.push({customer_name:customerDetailsList[customerDetails].customer_name,date:customerDetailsList[customerDetails].date,quantity:filteredDetails[0].quantity,color:'red',model_name:filteredDetails[0].model_name});
-            }
-        }
-
-        for (let vendorDetails = 0; vendorDetails < vendorDetailsList.length; vendorDetails++) {
-            const additionalDetails = JSON.parse(vendorDetailsList[vendorDetails].additional_details_json);
-            const filteredDetails = additionalDetails.filter((additionalDetail) => additionalDetail.model_name === model_name);
-
-            if(filteredDetails.length>0){
-                tempFinalList.push({customer_name:vendorDetailsList[vendorDetails].customer_name,date:vendorDetailsList[vendorDetails].date,quantity:filteredDetails[0].quantity,color:'green',model_name:filteredDetails[0].model_name});
-            }
-        }
-        
-        tempFinalList.sort((a, b) => {
-            const dateA = new Date(a.date);
-            const dateB = new Date(b.date);
-            
-            return dateA - dateB;
-        });
-        setFinalList(tempFinalList);
-        for(let finalList of tempFinalList){
-            if(finalList.color === 'red')
-                tempSoldCount+=parseInt(finalList.quantity);
-            else 
-                tempBoughtCount+=parseInt(finalList.quantity);
-        }
-        setSoldCount(tempSoldCount);
-        setBoughtCount(tempBoughtCount);
-    }
+    }, [model_name]);
     
     useEffect(() => {
         fetchCoolersDetails();
-    }, []);
+    }, [fetchCoolersDetails]);
     
 
     const handleBack = () =>{

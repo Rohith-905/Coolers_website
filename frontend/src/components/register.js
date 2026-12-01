@@ -1,8 +1,8 @@
 // Registration.js
 import React, { useState } from 'react';
-import axios from 'axios';
 import { Grid } from '@mui/material';
 import AppBarPage from './appBarPage';
+import api from '../api';
 
 const Registration = () => {
   const [formData, setFormData] = useState({ username: '', password: '' });
@@ -20,13 +20,10 @@ const Registration = () => {
 
     try {
       // Send a request to the server for user registration
-      await axios.post('http://localhost:5000/api/register', formData);
-      setError('Registration successful!')
-      // Registration successful, you can redirect or show a success message
-      // console.log('Registration successful!');
+      await api.post('/api/register', formData);
+      setError('Registration successful. You can now log in.');
     } catch (error) {
-        setError('Invalid username or password');
-        console.error('Registration failed:', error.response.data.error);
+        setError(error.response?.data?.error || 'Registration failed. Please try again.');
     }
   };
 
@@ -40,6 +37,10 @@ const Registration = () => {
           name="username"
           className="login-input"
           placeholder="Username"
+          aria-label="Username"
+          autoComplete="username"
+          maxLength={100}
+          required
           value={formData.username}
           onChange={handleInputChange}
         />
@@ -49,18 +50,23 @@ const Registration = () => {
             name="password"
             className="login-input"
             placeholder="Password"
+            aria-label="Password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={72}
+            required
             value={formData.password}
             onChange={handleInputChange}
             style={{ flex: 1 }}
           />
-          <p
+          <button
+            type="button"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-pressed={showPassword}
             className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}
-            style={{
-              marginLeft: '-26px',
-              cursor: 'pointer',
-            }}
+            style={{ marginLeft: '-36px', padding: '4px', minWidth: '28px', background: 'transparent', boxShadow: 'none' }}
             onClick={togglePasswordVisibility}
-          ></p>
+          />
         </Grid>
 
         <button type="submit" className="login-button">
