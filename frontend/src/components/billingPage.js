@@ -202,19 +202,21 @@ const BillingPage = ({formData, additionalDetailsList, dueAmount, purchased, set
           </div>
         </div>
         <table>
-          <tr >
-            <td style={{width: '50%',textAlign: 'left'}}>
-              <strong>ABC company</strong><br />
-              <strong>Address:</strong>Address<br />
-              <strong>Ph No:</strong>0000000000
-            </td>
-            <td style={{width: '50%',textAlign: 'left'}}>
-              <strong>Name:</strong> {formData.customer_name}<br />
-              <strong>Invoice No:</strong> {invoiceNumber}<br />
-              <strong>Shop Address:</strong> {formData.shop_address}<br />
-              <strong>Vehicle Number:</strong> {formData.vehicle_number}
-            </td>
-          </tr>
+          <tbody>
+            <tr>
+              <td style={{width: '50%',textAlign: 'left'}}>
+                <strong>ABC company</strong><br />
+                <strong>Address:</strong>Address<br />
+                <strong>Ph No:</strong>0000000000
+              </td>
+              <td style={{width: '50%',textAlign: 'left'}}>
+                <strong>Name:</strong> {formData.customer_name}<br />
+                <strong>Invoice No:</strong> {invoiceNumber}<br />
+                <strong>Shop Address:</strong> {formData.shop_address}<br />
+                <strong>Vehicle Number:</strong> {formData.vehicle_number}
+              </td>
+            </tr>
+          </tbody>
         </table>
 
         <h2>Billing Details</h2>

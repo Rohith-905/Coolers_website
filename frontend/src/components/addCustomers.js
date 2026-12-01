@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import AppBarPage from "./appBarPage";
 import "./addCustomers.css"; // Import your CSS file
 import { Alert, Autocomplete, Button, Fab, Grid, Snackbar, Table, TableBody, TableCell, TableHead, TableRow, TextField, tableCellClasses } from "@mui/material";
@@ -39,6 +39,8 @@ const AddCustomers = () => {
   const [editedQuantity, setEditedQuantity] = useState(0);
   const [editedAmount, setEditedAmount] = useState(0);
   const [dueAmount, setDueAmount] = useState(0);
+  const [checkingDue, setCheckingDue] = useState(false);
+  const dueRequestId = useRef(0);
   const [purchased, setPurchased] = useState(false);
   const [print,setPrint] = useState(false);
   const [pr, setPr] = useState(false);
@@ -76,6 +78,7 @@ const AddCustomers = () => {
   }));
 
   const handleToogleChange = (event) => {
+    dueRequestId.current += 1;
     handleReset();
     setPurchased(event.target.checked);
   };
@@ -116,6 +119,9 @@ const AddCustomers = () => {
     }
   
     if (name === 'customer_name') {
+      // Never carry the previous customer's balance into a new invoice.
+      dueRequestId.current += 1;
+      setDueAmount(0);
       const selectedCustomer = purchased ? vendorDetails.find((vendor) => vendor.customer_name === value) : customerDetails.find((customer) => customer.customer_name === value);
   
       if (selectedCustomer) {
@@ -145,7 +151,6 @@ const AddCustomers = () => {
       // console.log(availableCoolersList);
       setCoolersWithQuantityList(availableCoolersList);
       const modelNames = availableCoolersList.map((availableCooler) => availableCooler.model_name);
-      console.log(modelNames);
       setModelNameSuggestions(modelNames);
     } catch (error) {
       console.error("Error fetching model details:", error);
@@ -184,21 +189,26 @@ const AddCustomers = () => {
   },[]);
 
   const isDueCheck = async() =>{
+    const requestId = ++dueRequestId.current;
+    const customerName = formData.customer_name.trim();
+    const invoiceType = purchased;
+    setDueAmount(0);
     try {
-      const response = await apiFetch(`/api/get_amountDetails?${new URLSearchParams({ name: formData.customer_name, purchased: String(purchased) })}`);
-      if (response.status === 200) {
-        const amountDetails = await response.json();
-        // console.log(amountDetails.amount);
-        setDueAmount(amountDetails.amount);
-      } else {
-        console.error('Failed to add coolers:', response.statusText);
+      const response = await apiFetch(`/api/get_amountDetails?${new URLSearchParams({ name: customerName, purchased: String(invoiceType) })}`);
+      if (!response.ok) throw new Error(`Balance request failed with status ${response.status}`);
+      const amountDetails = await response.json();
+
+      // Ignore an older request if the customer or invoice type changed while it was in flight.
+      if (requestId !== dueRequestId.current) return false;
+      setDueAmount(Number(amountDetails.amount) || 0);
+      return true;
+    } catch (error) {
+      if (requestId === dueRequestId.current) {
+        console.error('Error loading customer balance:', error);
         setMessage('Could not load the current balance. Please try again.');
         setSnackbarOpen(true);
       }
-    } catch (error) {
-      console.error('Error adding coolers:', error);
-      setMessage('Could not load the current balance. Please try again.');
-      setSnackbarOpen(true);
+      return false;
     }
   };
   
@@ -264,7 +274,6 @@ const AddCustomers = () => {
     }
     else{
       if (validateFields()) {
-        isDueCheck();
         setAdditionalDetails({
           model_name: "",
           amount: "",
@@ -281,18 +290,25 @@ const AddCustomers = () => {
     return Number(amount).toLocaleString("en-IN");
   };
 
-  const handlePrintReceipt = () =>{
-    if(additionalDetailsList.length!==0 ){
-      setPrint(true);
-    }
-    else{
+  const handlePrintReceipt = async () =>{
+    if (additionalDetailsList.length === 0) {
       setPr(true)
       setTimeout(() => {
         setPr(false);
       }, 2000);
+      return;
     }
-    // handleClose();
-    // return navigate("/billingPage" ,{ state: { formData, additionalDetailsList,dueAmount, purchased } });
+
+    if (!formData.customer_name.trim()) {
+      setPrr(true);
+      setTimeout(() => setPrr(false), 2000);
+      return;
+    }
+
+    setCheckingDue(true);
+    const balanceLoaded = await isDueCheck();
+    setCheckingDue(false);
+    if (balanceLoaded) setPrint(true);
   }
 
   const handleDelete = (index) => {
@@ -304,6 +320,7 @@ const AddCustomers = () => {
   };
 
   const handleReset = useCallback(() =>{
+    dueRequestId.current += 1;
     setFormData({
       customer_name: "",
       shop_address: "",
@@ -349,7 +366,7 @@ const AddCustomers = () => {
               <td>
                 <label>{purchased ?  'Vendor Name' : 'Customer Name:' }</label>
                 <Autocomplete
-                  value={formData.customer_name}
+                  value={formData.customer_name || null}
                   onChange={(e, value) => handleInputChange(e, "customer_name",value)}
                   onInputChange={(e, newInputValue) => handleInputChange(e, "customer_name", newInputValue)}
                   options={purchased ? vendorNameSuggestions: customerNameSuggestions}
@@ -392,7 +409,7 @@ const AddCustomers = () => {
               <td>
                 <label>Model Name:</label>
                 <Autocomplete
-                  value={additionalDetails.model_name}
+                  value={additionalDetails.model_name || null}
                   onChange={(e, value) => handleInputChange(e, "model_name",value)}
                   onInputChange={(e, newInputValue) => handleInputChange(e, "model_name", newInputValue)}
                   options={modelNameSuggestions}
@@ -518,8 +535,9 @@ const AddCustomers = () => {
           },
         }}
         onClick={handlePrintReceipt}
+        disabled={checkingDue}
       >
-        Print Receipt
+        {checkingDue ? 'Checking Balance…' : 'Print Receipt'}
       </Button>
 
       {pr && (

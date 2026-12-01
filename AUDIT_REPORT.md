@@ -12,7 +12,7 @@
 
 ## Confirmed findings
 
-The detailed severity, root cause, fix, and evidence are listed in `ISSUE_TRACKER.md` and `SECURITY_REPORT.md`. Thirteen confirmed issues were recorded: six P1, six P2, and one P3. Twelve are fixed. One P2 issue remains: the Create React App dev/build toolchain has unresolved npm advisories, including a critical development-server dependency; production dependency audits are clean.
+The detailed severity, root cause, fix, and evidence are listed in `ISSUE_TRACKER.md` and `SECURITY_REPORT.md`. Fifteen confirmed issues are recorded: seven P1, six P2, and two P3. Fourteen are fixed. One P2 issue remains: the Create React App dev/build toolchain has unresolved npm advisories, including a critical development-server dependency; production dependency audits are clean. The invoice review also confirmed that an asynchronous balance lookup could carry a previous customer's due amount into the next customer's invoice; that flow now fetches and validates the balance at print time.
 
 ## Implemented scope
 

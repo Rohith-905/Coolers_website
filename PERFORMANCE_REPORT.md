@@ -4,5 +4,5 @@
 - The baseline tracked 1,588 files under `backend/node_modules` (about 14 MiB in checkout). The branch removes these generated files and ignores dependency installations.
 - Backend now uses a bounded MySQL pool (10 connections by default, configurable) rather than one global connection that can remain unavailable after startup failure.
 - Invoice inventory checks use row locks and a transaction. This adds per-item database work to preserve stock consistency; representative database benchmarks were unavailable.
-- Current production build reports gzipped main JS 351.01 kB, chunks 33.56 kB and 12.23 kB, and CSS 23.18 kB.
+- Current production build reports gzipped main JS 351.19 kB, chunks 33.56 kB and 12.23 kB, and CSS 23.18 kB. The customer-balance race guard adds 174 B to main JS compared with the prior audit build.
 - LCP, CLS, TBT, CPU, memory, and browser viewport measurements were not collected without browser automation and a running DB-backed app.
