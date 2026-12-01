@@ -63,8 +63,18 @@ app.use(express.json({ limit: '1mb' }));
 function validText(value, maxLength = 255) {
   return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= maxLength;
 }
+const MYSQL_INT_MIN = -2147483648;
+const MYSQL_INT_MAX = 2147483647;
+function validSignedAmount(value) {
+  const amount = Number(value);
+  return Number.isSafeInteger(amount) && amount >= MYSQL_INT_MIN && amount <= MYSQL_INT_MAX;
+}
 function validAmount(value) {
-  return Number.isFinite(Number(value)) && Number(value) >= 0 && Number.isInteger(Number(value));
+  return validSignedAmount(value) && Number(value) >= 0;
+}
+function invoiceTotalMatches(items, overallTotalAmount, previousBalance) {
+  const calculatedTotal = items.reduce((total, item) => total + item.amount * item.quantity, Number(previousBalance));
+  return validSignedAmount(calculatedTotal) && Number(overallTotalAmount) === calculatedTotal;
 }
 function validPassword(value) {
   return typeof value === 'string' && value.length >= 8 && Buffer.byteLength(value, 'utf8') <= 72;
@@ -150,8 +160,8 @@ app.post('/api/saveFormDataAndDetails', asyncRoute(async (req, res) => {
   const { customer_name: customerName, shop_address: shopAddress, vehicle_number: vehicleNumber, date } = formData || {};
   if (!validText(invoiceNumber, 50) || !validText(customerName, 100) || !validText(shopAddress, 255) ||
       !validText(vehicleNumber, 20) || !validText(date, 10) || !Array.isArray(additionalDetailsList) ||
-      additionalDetailsList.length === 0 || !validAmount(paidAmount) || !validAmount(overallTotalAmount) ||
-      (dueAmount !== null && dueAmount !== undefined && !validAmount(dueAmount))) {
+      additionalDetailsList.length === 0 || !validAmount(paidAmount) || !validSignedAmount(overallTotalAmount) ||
+      (dueAmount !== null && dueAmount !== undefined && !validSignedAmount(dueAmount))) {
     return res.status(400).json({ error: 'Invoice data is incomplete or invalid.' });
   }
   const items = additionalDetailsList.map((item) => ({
@@ -161,6 +171,14 @@ app.post('/api/saveFormDataAndDetails', asyncRoute(async (req, res) => {
   }));
   if (items.some((item) => !validText(item.model_name, 100) || !validAmount(item.amount) || !validAmount(item.quantity) || item.quantity <= 0)) {
     return res.status(400).json({ error: 'Each invoice item must have a model, nonnegative whole-number price, and positive whole-number quantity.' });
+  }
+  const previousBalance = dueAmount == null ? 0 : Number(dueAmount);
+  if (!invoiceTotalMatches(items, overallTotalAmount, previousBalance)) {
+    return res.status(400).json({ error: 'Invoice total must equal the line-item total plus the existing balance.' });
+  }
+  const resultingBalance = Number(overallTotalAmount) - Number(paidAmount);
+  if (!validSignedAmount(resultingBalance)) {
+    return res.status(400).json({ error: 'The resulting balance exceeds the supported range.' });
   }
 
   const connection = await pool.promise().getConnection();
@@ -193,10 +211,9 @@ app.post('/api/saveFormDataAndDetails', asyncRoute(async (req, res) => {
       [invoiceNumber, customerName.trim(), shopAddress.trim(), vehicleNumber.trim(), date, JSON.stringify(additionalDetailsList), Number(paidAmount), Number(overallTotalAmount), dueAmount == null ? null : Number(dueAmount)],
     );
     const balanceTable = purchased ? 'vendor_due' : 'customer_due';
-    const remaining = Number(overallTotalAmount) - Number(paidAmount);
     await connection.execute(
       `INSERT INTO ${balanceTable} (name, amount) VALUES (?, ?) ON DUPLICATE KEY UPDATE amount = VALUES(amount)`,
-      [customerName.trim(), remaining],
+      [customerName.trim(), resultingBalance],
     );
     await connection.commit();
     return res.status(201).json({ message: 'Invoice saved successfully' });
@@ -228,8 +245,8 @@ app.get('/api/getDetailsByInvoiceNumber', asyncRoute(async (req, res) => {
 
 app.post('/api/updateDueAmount', asyncRoute(async (req, res) => {
   const { remainingAmount, name, purchased } = req.body || {};
-  if (!validText(name, 200) || !validAmount(remainingAmount)) {
-    return res.status(400).json({ error: 'Provide a valid name and nonnegative whole-number balance.' });
+  if (!validText(name, 200) || !validSignedAmount(remainingAmount)) {
+    return res.status(400).json({ error: 'Provide a valid name and whole-number balance.' });
   }
   const table = isPurchased(purchased) ? 'vendor_due' : 'customer_due';
   await db.execute(`INSERT INTO ${table} (name, amount) VALUES (?, ?) ON DUPLICATE KEY UPDATE amount = VALUES(amount)`, [name.trim(), Number(remainingAmount)]);
@@ -271,4 +288,4 @@ if (require.main === module) {
   process.on('SIGINT', shutdown);
 }
 
-module.exports = { app, pool };
+module.exports = { app, pool, validSignedAmount, invoiceTotalMatches };

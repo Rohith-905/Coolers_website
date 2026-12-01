@@ -15,6 +15,7 @@
 - [x] Configure same-origin production API calls and optional Express static serving with SPA route fallback.
 - [x] Rebuild and rerun available test suites; smoke-test the server-hosted build.
 - [x] Complete the fresh-install schema with the inventory table required by API routes.
+- [x] Verify billing consistency, support negative advance balances already represented by the UI, and reject mismatched client totals.
 
 ## Applicable milestones
 
@@ -26,7 +27,7 @@
 
 ## Final validation
 
-- Backend tests: 5/5 pass; syntax checks pass; `npm audit` reports 0 advisories.
+- Backend tests: 7/7 pass; syntax checks pass; `npm audit` reports 0 advisories. Added regressions for signed customer advances and total mismatch validation.
 - Frontend tests: 8/8 pass with Jest open-handle detection; production build succeeds. Production-only dependency audit reports 0 advisories. The complete development/build tree retains 30 Create React App advisories, including one critical websocket dev-server dependency.
 - CI/CD: no GitHub Actions workflows or runs exist at the audited baseline.
 - Database transactions and complete customer flows were not integration-tested because no isolated MySQL database was available. Requested browser screenshots and Lighthouse metrics were not collected because no browser test target was configured.

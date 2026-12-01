@@ -12,7 +12,7 @@
 
 ## Confirmed findings
 
-The detailed severity, root cause, fix, and evidence are listed in `ISSUE_TRACKER.md` and `SECURITY_REPORT.md`. Twenty-three confirmed issues are recorded: nine P1, twelve P2, and two P3. Twenty-two are fixed. One P2 issue remains: the Create React App dev/build toolchain has unresolved npm advisories, including a critical development-server dependency; production dependency audits are clean. A follow-up state-flow review also found a customer-balance race, search results derived from already-filtered state, a duplicate stock-submit window, a pre-load autocomplete crash, stale invoice-item totals, invoice data logged to the browser console, phone usability/deployment defaults, and an incomplete fresh-install schema; targeted fixes and regression coverage are included where applicable.
+The detailed severity, root cause, fix, and evidence are listed in `ISSUE_TRACKER.md` and `SECURITY_REPORT.md`. Twenty-four confirmed issues are recorded: ten P1, twelve P2, and two P3. Twenty-three are fixed. One P2 issue remains: the Create React App dev/build toolchain has unresolved npm advisories, including a critical development-server dependency; production dependency audits are clean. A follow-up state-flow review also found a customer-balance race, search results derived from already-filtered state, a duplicate stock-submit window, a pre-load autocomplete crash, stale invoice-item totals, invoice data logged to the browser console, phone usability/deployment defaults, an incomplete fresh-install schema, and invoice advance/total consistency defects; targeted fixes and regression coverage are included where applicable.
 
 ## Implemented scope
 

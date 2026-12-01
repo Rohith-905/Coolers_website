@@ -15,6 +15,7 @@
 - Added responsive phone/tablet navigation and layouts for invoice entry, invoice previews, inventory, customer cards and reports; added Coolers web-app icons and manifest details.
 - Made production API requests same-origin by default and taught Express to serve the production frontend build with client-route fallback, allowing one hosted URL for phones and laptops.
 - Added the missing `coolers_available` table to the fresh-install SQL schema so inventory and invoice flows work with a new local/test database.
+- Fixed invoice handling for customer/vendor advances and validate submitted invoice totals against line items plus the prior balance.
 - Removed tracked backend dependency installation files; added ignore rules.
 - Updated vulnerable direct dependencies, moved test/build tooling to development dependencies, and removed unused `web-vitals`; production dependency audits are clean.
 - Added backend regression tests, setup documentation, audit reports, and application metadata/responsive adjustments.
